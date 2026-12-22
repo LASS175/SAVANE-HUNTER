@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0c0a09" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SAVANE HUNTER" />
+  <title>SAVANE HUNTER PRO v4.0 — Sniper, Armurerie & Édition VIP</title>
+
+  <link id="apple-touch-icon" rel="apple-touch-icon" />
+  <link id="pwa-manifest" rel="manifest" />
+  <script>
+    (function initPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="115" fill="#1c1917"/>
+        <circle cx="256" cy="256" r="185" fill="none" stroke="#f59e0b" stroke-width="22"/>
+        <line x1="256" y1="45" x2="256" y2="467" stroke="#fde68a" stroke-width="12"/>
+        <line x1="45" y1="256" x2="467" y2="256" stroke="#fde68a" stroke-width="12"/>
+        <circle cx="256" cy="256" r="22" fill="#ef4444"/>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+      document.getElementById('apple-touch-icon').href = iconUrl;
+      const manifest = {
+        name: 'SAVANE HUNTER PRO — Sniper & Précision',
+        short_name: 'SAVANE HUNTER',
+        start_url: location.href.split('#')[0],
+        display: 'standalone',
+        background_color: '#0c0a09',
+        theme_color: '#1c1917',
+        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+      };
+      document.getElementById('pwa-manifest').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+    })();
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- ZONE PUB MONETAG / ADSTERRA : COLLE TON SCRIPT PUBLICITAIRE ICI PLUS TARD -->
+  <!-- ===================================================================== -->
+
+  <style>
+    :root {
+      --bg: #0c0a09;
+      --panel: rgba(20, 20, 23, 0.96);
+      --border: #44403c;
+      --gold: #f59e0b;
+      --gold-light: #fde68a;
+      --emerald: #10b981;
+      --danger: #ef4444;
+      --sky: #38bdf8;
+      --wave: #1dc8f3;
+      --whatsapp: #25d366;
+      --text: #fafaf9;
+      --muted: #a8a29e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    #game-wrapper { position: relative; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; cursor: none; }
+
+    /* HUD SUPÉRIEUR */
+    #hud-top {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 10px;
+      background: linear-gradient(180deg, rgba(12, 10, 9, 0.92) 0%, rgba(12, 10, 9, 0) 100%);
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      background: rgba(28, 25, 23, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      backdrop-filter: blur(4px);
+    }
+
+    .hud-pill span.val { color: var(--gold-light); }
+
+    .hud-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      background: rgba(28, 25, 23, 0.94);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    /* JAUGE D'APNÉE (BULLET-TIME) */
+    #breath-bar-wrap {
+      position: absolute;
+      top: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: 165px;
+      background: rgba(12, 10, 9, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+      padding: 2px;
+      pointer-events: none;
+    }
+
+    #breath-bar-fill {
+      height: 5px;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      transition: width 0.1s linear;
+    }
+
+    /* HUD INFÉRIEUR TACTILE */
+    #hud-bottom {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .left-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      pointer-events: auto;
+    }
+
+    #ammo-box {
+      background: rgba(28, 25, 23, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .bullet {
+      width: 6px;
+      height: 17px;
+      border-radius: 3px 3px 1px 1px;
+      background: linear-gradient(180deg, #fde047 0%, #d97706 100%);
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .bullet.empty { opacity: 0.18; transform: scaleY(0.8); }
+
+    .tactical-row { display: flex; gap: 6px; }
+
+    .btn-tac {
+      background: rgba(28, 25, 23, 0.94);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-weight: 800;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .btn-tac.active-zoom { background: #10b981; color: #022c22; border-color: #10b981; }
+    .btn-tac.active-breath { background: #0284c7; color: #fff; border-color: #38bdf8; box-shadow: 0 0 14px rgba(56, 189, 248, 0.6); }
+
+    #fire-btn {
+      pointer-events: auto;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ef4444 0%, #991b1b 100%);
+      border: 3px solid #fca5a5;
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.88rem;
+      box-shadow: 0 6px 22px rgba(239, 68, 68, 0.55);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+    }
+    #fire-btn:active { transform: scale(0.92); }
+
+    /* MODALES */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: rgba(12, 10, 9, 0.9);
+      backdrop-filter: blur(7px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      touch-action: auto;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      background: var(--panel);
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      max-width: 500px;
+      width: 100%;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
+      max-height: 95vh;
+      overflow-y: auto;
+    }
+
+    .modal-card h1 { font-size: 1.32rem; color: var(--gold-light); margin-bottom: 4px; }
+    .modal-card p { font-size: 0.78rem; color: var(--muted); line-height: 1.4; margin-bottom: 10px; }
+
+    /* ARMURERIE SNIPER */
+    .armory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .rifle-card {
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      border-radius: 11px;
+      padding: 7px 5px;
+      font-size: 0.69rem;
+      cursor: pointer;
+    }
+
+    .rifle-card.equipped {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .rifle-card strong { display: block; color: var(--gold-light); font-size: 0.73rem; margin-bottom: 2px; }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .legend-item {
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 0.7rem;
+    }
+
+    .legend-item.trap { border-color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #1c1917;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-row { display: flex; gap: 7px; margin-top: 8px; }
+    .btn-vip {
+      flex: 1;
+      background: rgba(29, 200, 243, 0.16);
+      color: #7dd3fc;
+      border: 1px solid var(--wave);
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      margin-top: 8px;
+      background: var(--whatsapp);
+      color: #052e16;
+      text-decoration: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    .btn-wave {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      background: var(--wave);
+      color: #082f49;
+      text-decoration: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    .vip-box {
+      background: rgba(29, 200, 243, 0.08);
+      border: 1px solid rgba(29, 200, 243, 0.4);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      text-align: left;
+      font-size: 0.76rem;
+    }
+
+    .vip-input {
+      width: 100%;
+      background: #18181b;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-around;
+      background: #18181b;
+      border-radius: 11px;
+      padding: 9px;
+      margin-bottom: 10px;
+      border: 1px solid #27272a;
+    }
+
+    .stat-box span { display: block; font-size: 0.66rem; color: var(--muted); }
+    .stat-box strong { font-size: 0.96rem; color: var(--gold-light); }
+  </style>
+</head>
+<body>
+
+<div id="game-wrapper">
+  <!-- HUD SUPÉRIEUR -->
+  <div id="hud-top">
+    <div class="hud-pill">🎯 <span class="val" id="ui-level">1/10</span></div>
+    <div class="hud-pill">🏆 <span class="val" id="ui-score">0</span>/<span id="ui-target">450</span></div>
+    <div class="hud-pill">🪙 <span class="val" id="ui-gold">0</span></div>
+    <div class="hud-pill">⏱️ <span class="val" id="ui-time">45</span>s</div>
+    <div class="hud-pill" id="ui-lives">❤️❤️❤️</div>
+    <div style="display:flex;gap:4px;">
+      <button class="hud-btn" onclick="genererCodeAdmin()">🔑</button>
+      <button class="hud-btn" id="sound-btn" onclick="toggleSound()">🔊</button>
+    </div>
+  </div>
+
+  <!-- JAUGE D'APNÉE / BULLET-TIME -->
+  <div id="breath-bar-wrap" title="Endurance Apnée">
+    <div id="breath-bar-fill"></div>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- HUD INFÉRIEUR -->
+  <div id="hud-bottom">
+    <div class="left-controls">
+      <div id="ammo-box">
+        <div id="bullets-container" style="display:flex;gap:3px;"></div>
+        <span id="ammo-label" style="font-size:0.71rem;font-weight:800;color:#fde68a;margin-left:4px;">8/8</span>
+      </div>
+      <div class="tactical-row">
+        <button id="scope-btn" class="btn-tac" onclick="toggleZoom()">🔭 ZOOM</button>
+        <button id="breath-btn" class="btn-tac" onclick="activerApnee()">🫁 APNÉE</button>
+        <button id="reload-btn" class="btn-tac" style="border-color:var(--gold);color:var(--gold-light);" onclick="rechargerArme()">🔄 RECH.</button>
+      </div>
+    </div>
+
+    <button id="fire-btn" onpointerdown="tirerDepuisCollimateur(event)">
+      <span>🔥</span>
+      <span>FEU</span>
+    </button>
+  </div>
+
+  <!-- ÉCRAN D'ACCUEIL & ARMURERIE -->
+  <div id="screen-start" class="overlay">
+    <div class="modal-card">
+      <h1>🔭 SAVANE HUNTER SNIPER <span id="vip-badge-title" style="display:none;font-size:0.65rem;background:#10b981;color:#022c22;padding:2px 7px;border-radius:999px;vertical-align:middle;">VIP</span></h1>
+      <p>Glissez le doigt pour viser avec le <strong>collimateur Mil-Dot</strong>, utilisez l'<strong>Apnée</strong> pour ralentir le temps, et épargnez les animaux piégés !</p>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;margin-bottom:5px;color:var(--gold-light);">
+        <span>🔫 <strong>ARMURERIE SNIPER</strong></span>
+        <span>Votre Or : <strong id="start-gold">0 🪙</strong></span>
+      </div>
+      <div class="armory-grid" id="armory-container"></div>
+
+      <div class="legend-grid">
+        <div class="legend-item">
+          <strong>🦆 Pintade / 🦅 Rapace</strong><br/>
+          <span style="color:#34d399;">+50 / +100 pts</span> • En vol
+        </div>
+        <div class="legend-item">
+          <strong>🦌 Biche / 🐗 Phacochère</strong><br/>
+          <span style="color:#34d399;">+80 / +110 pts</span> • Au sol
+        </div>
+        <div class="legend-item">
+          <strong>👑 Aigle Doré & 🪂 Caisse</strong><br/>
+          <span style="color:#fde047;">+300 pts / +10s Chrono</span>
+        </div>
+        <div class="legend-item trap">
+          <strong>⚠️ Animal Piégé / Protégé</strong><br/>
+          <span style="color:#fca5a5;">-150 pts & -1 Vie !</span>
+        </div>
+      </div>
+
+      <div style="font-size:0.73rem;color:#fde68a;margin-bottom:10px;">
+        🏅 Record : <strong id="ui-highscore-start">0 pts</strong> • Rang : <strong id="ui-rank-start">Pisteur</strong>
+      </div>
+
+      <button class="btn-primary" onclick="demarrerPartie()">🎯 DÉPLOYER LE SNIPER</button>
+
+      <div class="btn-row">
+        <button class="btn-vip" onclick="ouvrirBoutiqueVIP()">💎 Boutique VIP Wave (Hors-ligne)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE BOUTIQUE VIP WAVE (MONÉTISATION HORS-LIGNE) -->
+  <div id="screen-vip" class="overlay" style="display:none;">
+    <div class="modal-card">
+      <h1>💎 PACK LÉGENDE VIP</h1>
+      <p>Débloquez instantanément le fusil <strong>Barrett .50 Cal</strong>, <strong>+2 000 Pièces d'Or</strong> et <strong>5 Vies par partie</strong> (fonctionne 100 % sans connexion).</p>
+
+      <div class="vip-box">
+        <div style="font-weight:800;color:#7dd3fc;margin-bottom:4px;">Tarif unique : 1 500 FCFA via Wave</div>
+        <div style="color:var(--muted);margin-bottom:8px;">1. Payez 1 500 FCFA sur Wave.<br/>2. Envoyez votre reçu sur WhatsApp pour recevoir votre code d'activation à vie.</div>
+        <div style="font-size:0.73rem;color:var(--gold-light);margin-bottom:8px;">
+          🐧 Wave : <strong>+225 05 06 18 59 96</strong> / <strong>+225 01 52 83 01 83</strong>
+        </div>
+        <a href="https://pay.wave.com/m/M_ci_Y7jFRzw9IYHv/c/ci/" target="_blank" rel="noopener noreferrer" class="btn-wave">🐧 Payer 1 500 FCFA via Wave</a>
+        <a href="https://wa.me/2250152830183?text=Bonjour%2C%20j%27ai%20pay%C3%A9%20le%20Pack%20VIP%20SAVANE%20HUNTER%20(1500%20FCFA)%2C%20voici%20mon%20re%C3%A7u%20%3A" target="_blank" rel="noopener noreferrer" class="btn-wa">💬 Recevoir mon code sur WhatsApp</a>
+      </div>
+
+      <input type="text" id="vip-code-input" class="vip-input" placeholder="Entrez votre code VIP (ex: SH-VIP-4821-57)" />
+      <div class="btn-row">
+        <button class="btn-primary" style="flex:1.4;" onclick="activerCodeVIP()">✅ Activer le Code</button>
+        <button class="btn-vip" style="flex:0.8;border-color:var(--border);color:var(--text);" onclick="fermerBoutiqueVIP()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉCRAN NIVEAU RÉUSSI -->
+  <div id="screen-level" class="overlay" style="display:none;">
+    <div class="modal-card">
+      <h1 id="lvl-title">🎉 SECTEUR 1 VALIDÉ !</h1>
+      <p>Précision chirurgicale ! Le prochain secteur comporte davantage d'animaux piégés et des cibles plus rapides.</p>
+      <div class="stat-row">
+        <div class="stat-box"><span>Score</span><strong id="lvl-score">0</strong></div>
+        <div class="stat-box"><span>Précision</span><strong id="lvl-acc">100%</strong></div>
+        <div class="stat-box"><span>Or Gagné</span><strong id="lvl-gold">+0 🪙</strong></div>
+      </div>
+      <button class="btn-primary" onclick="niveauSuivant()">➡️ SECTEUR SUIVANT</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN GAME OVER / VICTOIRE -->
+  <div id="screen-gameover" class="overlay" style="display:none;">
+    <div class="modal-card">
+      <h1 id="go-title">💥 FIN DE MISSION</h1>
+      <p id="go-reason">Temps écoulé.</p>
+      <div class="stat-row">
+        <div class="stat-box"><span>Rang</span><strong id="go-rank">Pisteur</strong></div>
+        <div class="stat-box"><span>Score Final</span><strong id="go-score">0</strong></div>
+        <div class="stat-box"><span>Record</span><strong id="go-best">0</strong></div>
+      </div>
+      <button class="btn-primary" onclick="demarrerPartie()">🔄 NOUVELLE EXPÉDITION</button>
+      <a id="wa-challenge-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-wa">💬 Défier un ami sur WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================
+  // 1. SYSTÈME VIP HORS-LIGNE & GÉNÉRATEUR ADMIN
+  // =========================================================
+  const ADMIN_PIN_HASH = '11284e84c8e7a8c5794d42b621a8e43c92488e8d98689614a3533489098a3552';
+
+  async function sha256Hex(msg) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function sigSH(num4) {
+    return String(((parseInt(num4, 10) * 19 + 211) % 89) + 10);
+  }
+
+  function estVIP() {
+    const code = localStorage.getItem('sh_vip_code') || '';
+    const m = /^SH-VIP-(\d{4})-(\d{2})$/.exec(code);
+    return Boolean(m && sigSH(m[1]) === m[2]);
+  }
+
+  async function genererCodeAdmin() {
+    const pin = prompt('Code secret Admin :');
+    if (!pin) return;
+    if (await sha256Hex('AS_ADMIN_SALT_' + pin.trim()) !== ADMIN_PIN_HASH) return alert('Accès refusé.');
+    const num4 = Math.floor(1000 + Math.random() * 9000);
+    const code = `SH-VIP-${num4}-${sigSH(num4)}`;
+    navigator.clipboard.writeText(code).catch(() => {});
+    alert(`Code VIP SAVANE HUNTER généré et copié :\n\n${code}`);
+  }
+
+  function ouvrirBoutiqueVIP() {
+    document.getElementById('screen-vip').style.display = 'flex';
+  }
+
+  function fermerBoutiqueVIP() {
+    document.getElementById('screen-vip').style.display = 'none';
+  }
+
+  function activerCodeVIP() {
+    const raw = document.getElementById('vip-code-input').value.trim().toUpperCase();
+    const m = /^SH-VIP-(\d{4})-(\d{2})$/.exec(raw);
+    if (m && sigSH(m[1]) === m[2]) {
+      localStorage.setItem('sh_vip_code', raw);
+      state.gold += 2000;
+      state.unlockedRifles = ['SAVANE_762', 'KALAHARI_308', 'BARRETT_50'];
+      state.equippedRifleId = 'BARRETT_50';
+      localStorage.setItem('sh_gold', String(state.gold));
+      localStorage.setItem('sh_rifles', JSON.stringify(state.unlockedRifles));
+      localStorage.setItem('sh_equipped', 'BARRETT_50');
+      renderArmory();
+      fermerBoutiqueVIP();
+      alert('🎉 Pack Légende VIP activé ! Barrett .50 Cal, +2 000 Or et 5 Vies débloqués.');
+    } else {
+      alert('Code invalide. Contactez le support sur WhatsApp : +225 01 52 83 01 83');
+    }
+  }
+
+  // =========================================================
+  // 2. SYNTHÉTISEUR AUDIO WEB AUDIO API
+  // =========================================================
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  function initAudio() {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (AudioContext) audioCtx = new AudioContext();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+  }
+
+  function playShotSound() {
+    if (!soundEnabled) return;
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const bufferSize = audioCtx.sampleRate * 0.24;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.045));
+    }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1750, now);
+    filter.frequency.exponentialRampToValueAtTime(130, now + 0.24);
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.55, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    noise.start(now);
+  }
+
+  function playEmptyClick() {
+    if (!soundEnabled) return;
+    initAudio();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(620, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(210, audioCtx.currentTime + 0.05);
+    gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.05);
+  }
+
+  function playReloadSound() {
+    if (!soundEnabled) return;
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    [350, 620].forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+      gain.gain.setValueAtTime(0.2, now + idx * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.09 + 0.08);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.09);
+      osc.stop(now + idx * 0.09 + 0.08);
+    });
+  }
+
+  function playHitSound(type) {
+    if (!soundEnabled) return;
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    if (type === 'TRAP') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.linearRampToValueAtTime(85, now + 0.34);
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.34);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.34);
+    } else if (type === 'BONUS') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(580, now);
+      osc.frequency.exponentialRampToValueAtTime(1180, now + 0.22);
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    } else {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(940, now + 0.12);
+      gain.gain.setValueAtTime(0.26, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    }
+  }
+
+  // =========================================================
+  // 3. ARMURERIE SNIPER & NIVEAUX
+  // =========================================================
+  const RIFLES = [
+    { id: 'SAVANE_762', name: 'Savane 7.62', price: 0, ammo: 8, zoomScale: 1.32, swayMult: 1.0, goldBonus: 1.0, desc: '8 balles • Zoom ×2.2' },
+    { id: 'KALAHARI_308', name: 'Kalahari .308', price: 450, ammo: 10, zoomScale: 1.48, swayMult: 0.65, goldBonus: 1.25, desc: '10 balles • Stable +25% Or' },
+    { id: 'BARRETT_50', name: 'Barrett .50 Cal', price: 1100, ammo: 12, zoomScale: 1.65, swayMult: 0.35, goldBonus: 1.5, desc: '12 balles • Ultra +50% Or' }
+  ];
+
+  const MAX_LEVEL = 10;
+  const LEVELS_CONFIG = [
+    { level: 1, target: 450,  time: 45, speedMult: 1.0,  spawnInterval: 1500, trapChance: 0.12 },
+    { level: 2, target: 950,  time: 45, speedMult: 1.18, spawnInterval: 1380, trapChance: 0.18 },
+    { level: 3, target: 1600, time: 42, speedMult: 1.35, spawnInterval: 1260, trapChance: 0.22 },
+    { level: 4, target: 2350, time: 42, speedMult: 1.52, spawnInterval: 1150, trapChance: 0.25 },
+    { level: 5, target: 3200, time: 40, speedMult: 1.70, spawnInterval: 1050, trapChance: 0.28 },
+    { level: 6, target: 4150, time: 40, speedMult: 1.88, spawnInterval: 960,  trapChance: 0.30 },
+    { level: 7, target: 5200, time: 38, speedMult: 2.05, spawnInterval: 880,  trapChance: 0.33 },
+    { level: 8, target: 6400, time: 38, speedMult: 2.25, spawnInterval: 820,  trapChance: 0.35 },
+    { level: 9, target: 7700, time: 36, speedMult: 2.45, spawnInterval: 760,  trapChance: 0.38 },
+    { level: 10, target: 9200, time: 35, speedMult: 2.68, spawnInterval: 700, trapChance: 0.40 }
+  ];
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let state = {
+    running: false,
+    level: 1,
+    score: 0,
+    levelGoldEarned: 0,
+    lives: 3,
+    ammo: 8,
+    timeLeft: 45,
+    combo: 0,
+    shotsFired: 0,
+    shotsHit: 0,
+    zoomed: false,
+    breathActive: false,
+    breathEnergy: 100,
+    gold: parseInt(localStorage.getItem('sh_gold') || '0', 10),
+    highScore: parseInt(localStorage.getItem('sh_highscore') || '0', 10),
+    unlockedRifles: JSON.parse(localStorage.getItem('sh_rifles') || '["SAVANE_762"]'),
+    equippedRifleId: localStorage.getItem('sh_equipped') || 'SAVANE_762',
+    entities: [],
+    particles: [],
+    floatingTexts: [],
+    crosshair: { x: window.innerWidth / 2, y: window.innerHeight / 2, recoil: 0 },
+    lastSpawn: 0,
+    timerInterval: null,
+    animFrameId: null
+  };
+
+  function getCurrentRifle() {
+    return RIFLES.find(r => r.id === state.equippedRifleId) || RIFLES[0];
+  }
+
+  function getHunterRank(score) {
+    if (score >= 8500) return '👑 Légende de la Savane';
+    if (score >= 5000) return '🦅 Maître Sniper';
+    if (score >= 2500) return '🎯 Tireur d’Élite';
+    if (score >= 1000) return '🏹 Chasseur Aguerri';
+    return '🧭 Pisteur';
+  }
+
+  function renderArmory() {
+    document.getElementById('vip-badge-title').style.display = estVIP() ? 'inline-block' : 'none';
+    document.getElementById('start-gold').textContent = `${state.gold} 🪙`;
+    document.getElementById('ui-highscore-start').textContent = `${state.highScore} pts`;
+    document.getElementById('ui-rank-start').textContent = getHunterRank(state.highScore);
+
+    const container = document.getElementById('armory-container');
+    container.innerHTML = RIFLES.map(r => {
+      const unlocked = state.unlockedRifles.includes(r.id);
+      const equipped = state.equippedRifleId === r.id;
+      let statusLabel = equipped ? '✅ ÉQUIPÉ' : (unlocked ? 'Équiper' : `🔒 ${r.price} 🪙`);
+      return `
+        <div class="rifle-card ${equipped ? 'equipped' : ''}" onclick="selectionnerFusil('${r.id}')">
+          <strong>${r.name}</strong>
+          <div style="color:var(--muted);font-size:0.64rem;margin-bottom:4px;">${r.desc}</div>
+          <span style="font-weight:800;color:${equipped ? '#34d399' : '#fde68a'};">${statusLabel}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function selectionnerFusil(id) {
+    const rifle = RIFLES.find(r => r.id === id);
+    if (!rifle) return;
+    if (state.unlockedRifles.includes(id)) {
+      state.equippedRifleId = id;
+      localStorage.setItem('sh_equipped', id);
+      playReloadSound();
+      renderArmory();
+    } else if (state.gold >= rifle.price) {
+      state.gold -= rifle.price;
+      state.unlockedRifles.push(id);
+      state.equippedRifleId = id;
+      localStorage.setItem('sh_gold', String(state.gold));
+      localStorage.setItem('sh_rifles', JSON.stringify(state.unlockedRifles));
+      localStorage.setItem('sh_equipped', id);
+      playHitSound('BONUS');
+      renderArmory();
+    } else {
+      playEmptyClick();
+      alert(`Il vous manque ${rifle.price - state.gold} pièces d'or pour débloquer le ${rifle.name} (ou activez le Pack VIP) !`);
+    }
+  }
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  renderArmory();
+
+  // =========================================================
+  // 4. LUNETTE ZOOM, APNÉE (BULLET-TIME) & MUNITIONS
+  // =========================================================
+  function toggleZoom() {
+    state.zoomed = !state.zoomed;
+    const btn = document.getElementById('scope-btn');
+    btn.classList.toggle('active-zoom', state.zoomed);
+    btn.textContent = state.zoomed ? '🔭 ZOOM ON' : '🔭 ZOOM';
+    playReloadSound();
+  }
+
+  function activerApnee() {
+    if (!state.running) return;
+    if (state.breathActive) {
+      state.breathActive = false;
+      document.getElementById('breath-btn').classList.remove('active-breath');
+      return;
+    }
+    if (state.breathEnergy < 25) {
+      playEmptyClick();
+      return;
+    }
+    state.breathActive = true;
+    document.getElementById('breath-btn').classList.add('active-breath');
+    ajouterTexteFlottant(state.crosshair.x, state.crosshair.y - 35, '🫁 APNÉE : TEMPS RALENTI !', '#38bdf8');
+  }
+
+  function renderBullets() {
+    const maxAmmo = getCurrentRifle().ammo;
+    const container = document.getElementById('bullets-container');
+    container.innerHTML = '';
+    for (let i = 0; i < maxAmmo; i++) {
+      const div = document.createElement('div');
+      div.className = 'bullet' + (i >= state.ammo ? ' empty' : '');
+      container.appendChild(div);
+    }
+    document.getElementById('ammo-label').textContent = `${state.ammo}/${maxAmmo}`;
+  }
+
+  function rechargerArme() {
+    const maxAmmo = getCurrentRifle().ammo;
+    if (!state.running || state.ammo === maxAmmo) return;
+    state.ammo = maxAmmo;
+    playReloadSound();
+    renderBullets();
+    ajouterTexteFlottant(canvas.width / 2, canvas.height - 95, 'CHARGEUR PLEIN !', '#fde68a');
+  }
+
+  function majHUD() {
+    const cfg = LEVELS_CONFIG[state.level - 1];
+    document.getElementById('ui-level').textContent = `${state.level}/${MAX_LEVEL}`;
+    document.getElementById('ui-score').textContent = state.score;
+    document.getElementById('ui-target').textContent = cfg.target;
+    document.getElementById('ui-gold').textContent = state.gold;
+    document.getElementById('ui-time').textContent = state.timeLeft;
+    document.getElementById('ui-lives').textContent = '❤️'.repeat(Math.max(0, state.lives)) || '💀';
+    renderBullets();
+  }
+
+  // =========================================================
+  // 5. CRÉATION DES CIBLES
+  // =========================================================
+  function spawnEntity() {
+    const cfg = LEVELS_CONFIG[state.level - 1];
+    const fromLeft = Math.random() < 0.5;
+    const roll = Math.random();
+    const groundY = canvas.height * 0.78;
+
+    let type = 'BIRD_NORMAL';
+    let isTrap = false;
+    let isBonus = false;
+    let isGround = false;
+    let points = 50;
+    let goldReward = 8;
+    let radius = 26;
+    let baseSpeed = 2.4;
+    let y = 90 + Math.random() * (canvas.height * 0.44);
+    let waveAmp = 18;
+    let waveFreq = 0.04;
+
+    if (roll < 0.11) {
+      isBonus = true;
+      const isCrate = Math.random() < 0.45;
+      type = isCrate ? 'BONUS_CRATE' : 'BONUS_GOLDEN_EAGLE';
+      points = isCrate ? 150 : 300;
+      goldReward = isCrate ? 25 : 45;
+      radius = 27;
+      baseSpeed = isCrate ? 1.5 : 3.6;
+      y = isCrate ? 85 : (95 + Math.random() * (canvas.height * 0.35));
+      waveAmp = isCrate ? 6 : 32;
+    } else if (roll < 0.11 + cfg.trapChance) {
+      isTrap = true;
+      isGround = Math.random() < 0.4;
+      type = isGround ? 'TRAP_FAWN' : 'TRAP_CRANE';
+      points = -150;
+      goldReward = 0;
+      radius = 28;
+      baseSpeed = 2.1;
+      y = isGround ? groundY : (100 + Math.random() * (canvas.height * 0.42));
+      waveAmp = isGround ? 0 : 14;
+    } else if (Math.random() < 0.36) {
+      isGround = true;
+      type = Math.random() < 0.65 ? 'DEER' : 'BOAR';
+      points = type === 'DEER' ? 80 : 110;
+      goldReward = type === 'DEER' ? 12 : 16;
+      radius = 30;
+      baseSpeed = type === 'DEER' ? 2.7 : 3.2;
+      y = groundY + (Math.random() * 16 - 8);
+      waveAmp = 0;
+    } else {
+      const isEagle = state.level >= 2 && Math.random() < 0.38;
+      type = isEagle ? 'BIRD_EAGLE' : 'BIRD_NORMAL';
+      points = isEagle ? 100 : 50;
+      goldReward = isEagle ? 15 : 8;
+      radius = isEagle ? 23 : 26;
+      baseSpeed = isEagle ? 3.3 : 2.3;
+      waveAmp = isEagle ? 34 : 18;
+      waveFreq = isEagle ? 0.065 : 0.038;
+    }
+
+    const vx = (fromLeft ? 1 : -1) * baseSpeed * cfg.speedMult * (canvas.width / 750 + 0.55);
+
+    state.entities.push({
+      id: Math.random(),
+      type, isTrap, isBonus, isGround,
+      points, goldReward, radius,
+      x: fromLeft ? -45 : canvas.width + 45,
+      y, baseY: y, vx,
+      phase: Math.random() * Math.PI * 2,
+      waveAmp, waveFreq,
+      wingAngle: 0,
+      hit: false
+    });
+  }
+
+  function creerExplosion(x, y, color, count = 16) {
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+      const speed = 1.5 + Math.random() * 4.5;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1.0,
+        color,
+        size: 3 + Math.random() * 4
+      });
+    }
+  }
+
+  function ajouterTexteFlottant(x, y, text, color) {
+    state.floatingTexts.push({ x, y, text, color, life: 1.0 });
+  }
+
+  // =========================================================
+  // 6. VISÉE TACTILE & TIR AU COLLIMATEUR
+  // =========================================================
+  function getTargetUnderCrosshair(cx, cy) {
+    for (let i = state.entities.length - 1; i >= 0; i--) {
+      const ent = state.entities[i];
+      if (ent.hit) continue;
+      const dist = Math.hypot(cx - ent.x, cy - ent.y);
+      if (dist <= ent.radius + 15) return { ent, index: i, dist };
+    }
+    return null;
+  }
+
+  function executerTir(x, y) {
+    if (!state.running) return;
+    initAudio();
+
+    if (state.ammo <= 0) {
+      playEmptyClick();
+      ajouterTexteFlottant(x, y - 18, 'VIDE ! RECHARGEZ', '#ef4444');
+      return;
+    }
+
+    state.ammo--;
+    state.shotsFired++;
+    state.crosshair.recoil = 20;
+    playShotSound();
+    renderBullets();
+    creerExplosion(x, y, '#fde047', 8);
+
+    const locked = getTargetUnderCrosshair(x, y);
+    if (locked) {
+      const { ent, index } = locked;
+      ent.hit = true;
+      const rifle = getCurrentRifle();
+
+      if (ent.isTrap) {
+        state.score = Math.max(0, state.score + ent.points);
+        state.lives--;
+        state.combo = 0;
+        playHitSound('TRAP');
+        creerExplosion(ent.x, ent.y, '#ef4444', 24);
+        ajouterTexteFlottant(ent.x, ent.y - 22, '⚠️ PIÉGÉ ! -150 & -1 ❤️', '#fca5a5');
+      } else {
+        state.shotsHit++;
+        state.combo++;
+        const bonusCombo = state.combo >= 3 ? Math.round(ent.points * 0.25) : 0;
+        const totalGain = ent.points + bonusCombo;
+        const goldGain = Math.round(ent.goldReward * rifle.goldBonus);
+
+        state.score += totalGain;
+        state.gold += goldGain;
+        state.levelGoldEarned += goldGain;
+        localStorage.setItem('sh_gold', String(state.gold));
+
+        if (ent.type === 'BONUS_CRATE') {
+          state.timeLeft += 10;
+          state.ammo = rifle.ammo;
+          playHitSound('BONUS');
+          creerExplosion(ent.x, ent.y, '#38bdf8', 24);
+          ajouterTexteFlottant(ent.x, ent.y - 24, `🪂 +10s CHRONO & +${goldGain} 🪙`, '#7dd3fc');
+        } else if (ent.isBonus) {
+          playHitSound('BONUS');
+          creerExplosion(ent.x, ent.y, '#fde047', 26);
+          ajouterTexteFlottant(ent.x, ent.y - 24, `👑 AIGLE DORÉ +${totalGain} & +${goldGain} 🪙`, '#fde047');
+        } else {
+          playHitSound('NORMAL');
+          creerExplosion(ent.x, ent.y, '#34d399', 18);
+          const label = bonusCombo > 0 ? `+${totalGain} (×${state.combo}) +${goldGain}🪙` : `+${totalGain} (+${goldGain}🪙)`;
+          ajouterTexteFlottant(ent.x, ent.y - 22, label, '#6ee7b7');
+        }
+      }
+
+      state.entities.splice(index, 1);
+      majHUD();
+      verifierProgression();
+    } else {
+      state.combo = 0;
+    }
+  }
+
+  function tirerDepuisCollimateur(e) {
+    if (e) e.stopPropagation();
+    executerTir(state.crosshair.x, state.crosshair.y);
+  }
+
+  let isDragging = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let crossStartX = 0;
+  let crossStartY = 0;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+
+    if (getTargetUnderCrosshair(px, py)) {
+      state.crosshair.x = px;
+      state.crosshair.y = py;
+      executerTir(px, py);
+      isDragging = false;
+      return;
+    }
+
+    isDragging = true;
+    dragStartX = px;
+    dragStartY = py;
+    crossStartX = state.crosshair.x;
+    crossStartY = state.crosshair.y;
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+
+    if (e.pointerType === 'mouse' && !isDragging) {
+      state.crosshair.x = px;
+      state.crosshair.y = py;
+      return;
+    }
+
+    if (isDragging) {
+      const sens = state.zoomed ? 1.15 : 1.35;
+      state.crosshair.x = Math.max(20, Math.min(canvas.width - 20, crossStartX + (px - dragStartX) * sens));
+      state.crosshair.y = Math.max(50, Math.min(canvas.height - 60, crossStartY + (py - dragStartY) * sens));
+    }
+  });
+
+  canvas.addEventListener('pointerup', () => { isDragging = false; });
+
+  // =========================================================
+  // 7. DESSIN DU DÉCOR, DES CIBLES & DU COLLIMATEUR
+  // =========================================================
+  function drawBackground() {
+    const w = canvas.width;
+    const h = canvas.height;
+
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
+    sky.addColorStop(0, '#1e1b4b');
+    sky.addColorStop(0.45, '#9a3412');
+    sky.addColorStop(0.85, '#f59e0b');
+    sky.addColorStop(1, '#fde68a');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.35)';
+    ctx.beginPath();
+    ctx.arc(w * 0.75, h * 0.32, Math.min(w, h) * 0.11, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#451a03';
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.74);
+    ctx.quadraticCurveTo(w * 0.25, h * 0.62, w * 0.55, h * 0.73);
+    ctx.quadraticCurveTo(w * 0.82, h * 0.64, w, h * 0.72);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#1c1917';
+    const bx = w * 0.13;
+    const by = h * 0.75;
+    ctx.fillRect(bx - 12, by - 75, 24, 75);
+    ctx.beginPath();
+    ctx.arc(bx, by - 85, 42, Math.PI, 0);
+    ctx.fill();
+
+    const ground = ctx.createLinearGradient(0, h * 0.74, 0, h);
+    ground.addColorStop(0, '#365314');
+    ground.addColorStop(0.35, '#1a2e05');
+    ground.addColorStop(1, '#090d04');
+    ctx.fillStyle = ground;
+    ctx.fillRect(0, h * 0.74, w, h * 0.26);
+  }
+
+  function drawEntity(ent) {
+    ctx.save();
+    ctx.translate(ent.x, ent.y);
+
+    if (ent.isTrap) {
+      const pulse = 0.55 + 0.45 * Math.sin(Date.now() * 0.012);
+      ctx.strokeStyle = `rgba(239, 68, 68, ${pulse})`;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, ent.radius + 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#ef4444';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚠️ PIÉGÉ', 0, -ent.radius - 12);
+    }
+
+    if (ent.type === 'BONUS_CRATE') {
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-14, -12); ctx.lineTo(-8, 4);
+      ctx.moveTo(14, -12); ctx.lineTo(8, 4);
+      ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(0, -12, 16, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(-11, 2, 22, 18);
+      ctx.strokeStyle = '#fde68a';
+      ctx.strokeRect(-11, 2, 22, 18);
+      ctx.restore();
+      return;
+    }
+
+    if (ent.vx < 0) ctx.scale(-1, 1);
+
+    if (!ent.isGround) {
+      const wingY = Math.sin(ent.wingAngle) * 14;
+      ctx.fillStyle = ent.isBonus ? '#facc15' : (ent.isTrap ? '#f87171' : (ent.type === 'BIRD_EAGLE' ? '#78350f' : '#fef3c7'));
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 18, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(16, -4, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.moveTo(22, -5); ctx.lineTo(31, -2); ctx.lineTo(22, 1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = ent.isBonus ? '#fef08a' : (ent.isTrap ? '#fca5a5' : '#d97706');
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-4, -2);
+      ctx.quadraticCurveTo(2, -18 + wingY, -14, -14 + wingY);
+      ctx.stroke();
+    } else {
+      const legSwing = Math.sin(ent.wingAngle * 1.4) * 7;
+      ctx.fillStyle = ent.isTrap ? '#fca5a5' : (ent.type === 'DEER' ? '#d97706' : '#57534e');
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 22, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(18, -12, 7, 9, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(16, -19); ctx.lineTo(12, -28);
+      ctx.moveTo(20, -19); ctx.lineTo(23, -27);
+      ctx.stroke();
+      ctx.strokeStyle = ent.isTrap ? '#ef4444' : '#78350f';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(-12, 9); ctx.lineTo(-14 - legSwing, 23);
+      ctx.moveTo(12, 9); ctx.lineTo(14 + legSwing, 23);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawSniperCollimator() {
+    const w = canvas.width;
+    const h = canvas.height;
+    const rifle = getCurrentRifle();
+    const sway = state.breathActive ? 0 : (state.zoomed ? 1.5 : 3.2) * rifle.swayMult;
+    const breathX = Math.sin(Date.now() * 0.003) * sway;
+    const breathY = Math.cos(Date.now() * 0.004) * sway;
+    const cx = state.crosshair.x + breathX;
+    const cy = state.crosshair.y + breathY;
+    const recoil = state.crosshair.recoil;
+
+    const locked = getTargetUnderCrosshair(cx, cy);
+    const isTrapLocked = locked && locked.ent.isTrap;
+    const isValidLocked = locked && !locked.ent.isTrap;
+
+    const scopeRadius = Math.min(w, h) * (state.zoomed ? 0.34 : 0.25) + recoil * 0.6;
+
+    ctx.save();
+
+    if (state.zoomed) {
+      ctx.fillStyle = 'rgba(5, 5, 5, 0.8)';
+      ctx.beginPath();
+      ctx.rect(0, 0, w, h);
+      ctx.arc(cx, cy, scopeRadius, 0, Math.PI * 2, true);
+      ctx.fill();
+    }
+
+    const lensGrad = ctx.createRadialGradient(cx, cy, scopeRadius * 0.2, cx, cy, scopeRadius);
+    lensGrad.addColorStop(0, state.breathActive ? 'rgba(56, 189, 248, 0.06)' : 'rgba(16, 185, 129, 0.03)');
+    lensGrad.addColorStop(0.85, 'rgba(16, 185, 129, 0.08)');
+    lensGrad.addColorStop(1, 'rgba(0, 0, 0, 0.58)');
+    ctx.fillStyle = lensGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, scopeRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#18181b';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.arc(cx, cy, scopeRadius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = isTrapLocked ? '#ef4444' : (isValidLocked ? '#10b981' : (state.breathActive ? '#38bdf8' : 'rgba(250, 250, 249, 0.55)'));
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, scopeRadius - 3, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.88)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx - scopeRadius + 6, cy); ctx.lineTo(cx + scopeRadius - 6, cy);
+    ctx.moveTo(cx, cy - scopeRadius + 6); ctx.lineTo(cx, cy + scopeRadius - 6);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 4;
+    const innerEdge = scopeRadius * 0.52;
+    const outerEdge = scopeRadius - 4;
+    ctx.beginPath();
+    ctx.moveTo(cx - outerEdge, cy); ctx.lineTo(cx - innerEdge, cy);
+    ctx.moveTo(cx + innerEdge, cy); ctx.lineTo(cx + outerEdge, cy);
+    ctx.moveTo(cx, cy - outerEdge); ctx.lineTo(cx, cy - innerEdge);
+    ctx.moveTo(cx, cy + innerEdge); ctx.lineTo(cx, cy + outerEdge);
+    ctx.stroke();
+
+    const step = scopeRadius * 0.12;
+    ctx.fillStyle = '#090d16';
+    for (let i = 1; i <= 4; i++) {
+      const offset = step * i;
+      [[cx - offset, cy], [cx + offset, cy], [cx, cy - offset], [cx, cy + offset]].forEach(([px, py]) => {
+        ctx.beginPath();
+        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    const dotColor = isTrapLocked ? '#ef4444' : (isValidLocked ? '#22c55e' : '#f43f5e');
+    ctx.fillStyle = dotColor;
+    ctx.shadowColor = dotColor;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(cx, cy, isValidLocked ? 4.4 : 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = isTrapLocked ? '#fca5a5' : (isValidLocked ? '#6ee7b7' : 'rgba(253, 230, 138, 0.85)');
+    ctx.font = 'bold 10px ui-monospace, monospace';
+    ctx.textAlign = 'left';
+    const distM = locked ? Math.round(45 + (1 - locked.ent.y / h) * 85) + 'm' : '---m';
+    const statusTxt = isTrapLocked ? '⚠️ NE PAS TIRER' : (isValidLocked ? '🎯 VERROUILLÉ' : rifle.name.toUpperCase());
+    ctx.fillText(`RNG: ${distM}`, cx + scopeRadius * 0.22, cy + scopeRadius * 0.35);
+    ctx.fillText(statusTxt, cx + scopeRadius * 0.22, cy + scopeRadius * 0.45);
+
+    ctx.restore();
+  }
+
+  // =========================================================
+  // 8. BOUCLE PRINCIPALE & NIVEAUX
+  // =========================================================
+  function gameLoop(timestamp) {
+    if (!state.running) return;
+
+    if (state.breathActive) {
+      state.breathEnergy = Math.max(0, state.breathEnergy - 0.55);
+      if (state.breathEnergy <= 0) {
+        state.breathActive = false;
+        document.getElementById('breath-btn').classList.remove('active-breath');
+      }
+    } else {
+      state.breathEnergy = Math.min(100, state.breathEnergy + 0.18);
+    }
+    document.getElementById('breath-bar-fill').style.width = `${state.breathEnergy}%`;
+
+    const timeScale = state.breathActive ? 0.38 : 1.0;
+    const cfg = LEVELS_CONFIG[state.level - 1];
+    if (timestamp - state.lastSpawn > cfg.spawnInterval / timeScale) {
+      spawnEntity();
+      state.lastSpawn = timestamp;
+    }
+
+    ctx.save();
+    if (state.zoomed) {
+      const z = getCurrentRifle().zoomScale;
+      ctx.translate(state.crosshair.x, state.crosshair.y);
+      ctx.scale(z, z);
+      ctx.translate(-state.crosshair.x, -state.crosshair.y);
+    }
+
+    drawBackground();
+
+    for (let i = state.entities.length - 1; i >= 0; i--) {
+      const ent = state.entities[i];
+      ent.x += ent.vx * timeScale;
+      ent.phase += ent.waveFreq * timeScale;
+      ent.wingAngle += 0.28 * timeScale;
+      if (!ent.isGround) ent.y = ent.baseY + Math.sin(ent.phase) * ent.waveAmp;
+
+      drawEntity(ent);
+
+      if ((ent.vx > 0 && ent.x > canvas.width + 65) || (ent.vx < 0 && ent.x < -65)) {
+        state.entities.splice(i, 1);
+      }
+    }
+
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= 0.04;
+      if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = state.floatingTexts[i];
+      ft.y -= 1.2;
+      ft.life -= 0.025;
+      if (ft.life <= 0) { state.floatingTexts.splice(i, 1); continue; }
+      ctx.globalAlpha = ft.life;
+      ctx.fillStyle = ft.color;
+      ctx.font = '900 15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+
+    if (state.crosshair.recoil > 0) {
+      state.crosshair.recoil = Math.max(0, state.crosshair.recoil - 1.6);
+    }
+
+    drawSniperCollimator();
+    state.animFrameId = requestAnimationFrame(gameLoop);
+  }
+
+  function verifierProgression() {
+    if (state.lives <= 0) {
+      terminerPartie(false, 'Vous avez abattu trop d’animaux piégés ou protégés !');
+      return;
+    }
+    const cfg = LEVELS_CONFIG[state.level - 1];
+    if (state.score >= cfg.target) {
+      arreterBoucles();
+      if (state.level >= MAX_LEVEL) {
+        terminerPartie(true, 'Exploit légendaire ! Vous avez conquis les 10 niveaux de la savane.');
+      } else {
+        const acc = state.shotsFired > 0 ? Math.round((state.shotsHit / state.shotsFired) * 100) : 100;
+        document.getElementById('lvl-title').textContent = `🎉 SECTEUR ${state.level} VALIDÉ !`;
+        document.getElementById('lvl-score').textContent = state.score;
+        document.getElementById('lvl-acc').textContent = `${acc}%`;
+        document.getElementById('lvl-gold').textContent = `+${state.levelGoldEarned} 🪙`;
+        document.getElementById('screen-level').style.display = 'flex';
+      }
+    }
+  }
+
+  function demarrerTimer() {
+    clearInterval(state.timerInterval);
+    state.timerInterval = setInterval(() => {
+      if (!state.running) return;
+      state.timeLeft--;
+      majHUD();
+      if (state.timeLeft <= 0) {
+        const cfg = LEVELS_CONFIG[state.level - 1];
+        if (state.score >= cfg.target) verifierProgression();
+        else terminerPartie(false, `Temps écoulé ! Il fallait ${cfg.target} points pour passer au niveau suivant.`);
+      }
+    }, 1000);
+  }
+
+  function arreterBoucles() {
+    state.running = false;
+    state.breathActive = false;
+    document.getElementById('breath-btn').classList.remove('active-breath');
+    clearInterval(state.timerInterval);
+    if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
+  }
+
+  function demarrerPartie() {
+    initAudio();
+    arreterBoucles();
+    const cfg = LEVELS_CONFIG[0];
+    const rifle = getCurrentRifle();
+    state.level = 1;
+    state.score = 0;
+    state.levelGoldEarned = 0;
+    state.lives = estVIP() ? 5 : 3;
+    state.ammo = rifle.ammo;
+    state.timeLeft = cfg.time;
+    state.breathEnergy = 100;
+    state.combo = 0;
+    state.shotsFired = 0;
+    state.shotsHit = 0;
+    state.entities = [];
+    state.particles = [];
+    state.floatingTexts = [];
+    state.crosshair.x = canvas.width / 2;
+    state.crosshair.y = canvas.height / 2;
+    state.running = true;
+
+    document.getElementById('screen-start').style.display = 'none';
+    document.getElementById('screen-level').style.display = 'none';
+    document.getElementById('screen-gameover').style.display = 'none';
+
+    majHUD();
+    demarrerTimer();
+    state.lastSpawn = performance.now();
+    state.animFrameId = requestAnimationFrame(gameLoop);
+  }
+
+  function niveauSuivant() {
+    state.level++;
+    const cfg = LEVELS_CONFIG[state.level - 1];
+    state.timeLeft = cfg.time;
+    state.ammo = getCurrentRifle().ammo;
+    state.levelGoldEarned = 0;
+    state.entities = [];
+    state.running = true;
+
+    document.getElementById('screen-level').style.display = 'none';
+    majHUD();
+    demarrerTimer();
+    state.lastSpawn = performance.now();
+    state.animFrameId = requestAnimationFrame(gameLoop);
+  }
+
+  function terminerPartie(victoire, raison) {
+    arreterBoucles();
+    if (state.score > state.highScore) {
+      state.highScore = state.score;
+      localStorage.setItem('sh_highscore', String(state.highScore));
+    }
+    const rank = getHunterRank(state.score);
+    document.getElementById('go-title').textContent = victoire ? '🏆 LÉGENDE DE LA SAVANE !' : '💥 FIN DE MISSION';
+    document.getElementById('go-reason').textContent = raison;
+    document.getElementById('go-rank').textContent = rank;
+    document.getElementById('go-score').textContent = state.score;
+    document.getElementById('go-best').textContent = state.highScore;
+
+    const waText = `🔭 *SAVANE HUNTER SNIPER*\nJ'ai atteint le niveau *${state.level}/10* avec un score de *${state.score} pts* (${rank}) !\nPeux-tu battre mon record ? 👇\n${location.href}`;
+    document.getElementById('wa-challenge-btn').href = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+
+    renderArmory();
+    document.getElementById('screen-gameover').style.display = 'flex';
+  }
+</script>
+</body>
+</html>
