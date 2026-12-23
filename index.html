@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SAVANE HUNTER" />
-  <title>SAVANE HUNTER PRO v4.0 — Sniper, Armurerie & Édition VIP</title>
+  <title>SAVANE HUNTER PRO v6.0 — Expédition, Biomes & Chasse Tactique</title>
 
   <link id="apple-touch-icon" rel="apple-touch-icon" />
   <link id="pwa-manifest" rel="manifest" />
@@ -23,7 +23,7 @@
       const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
       document.getElementById('apple-touch-icon').href = iconUrl;
       const manifest = {
-        name: 'SAVANE HUNTER PRO — Sniper & Précision',
+        name: 'SAVANE HUNTER PRO — Expédition Tactique',
         short_name: 'SAVANE HUNTER',
         start_url: location.href.split('#')[0],
         display: 'standalone',
@@ -42,7 +42,7 @@
   <style>
     :root {
       --bg: #0c0a09;
-      --panel: rgba(20, 20, 23, 0.96);
+      --panel: rgba(18, 17, 16, 0.96);
       --border: #44403c;
       --gold: #f59e0b;
       --gold-light: #fde68a;
@@ -87,16 +87,16 @@
       align-items: center;
       gap: 4px;
       padding: 8px 10px;
-      background: linear-gradient(180deg, rgba(12, 10, 9, 0.92) 0%, rgba(12, 10, 9, 0) 100%);
+      background: linear-gradient(180deg, rgba(12, 10, 9, 0.9) 0%, rgba(12, 10, 9, 0) 100%);
       pointer-events: none;
     }
 
     .hud-pill {
-      background: rgba(28, 25, 23, 0.92);
+      background: rgba(24, 22, 20, 0.92);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 4px 8px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -105,6 +105,17 @@
     }
 
     .hud-pill span.val { color: var(--gold-light); }
+
+    .stealth-pill {
+      border-color: var(--emerald);
+      color: #6ee7b7;
+      transition: all 0.2s ease;
+    }
+    .stealth-pill.exposed {
+      border-color: var(--danger);
+      color: #fca5a5;
+      background: rgba(127, 29, 29, 0.75);
+    }
 
     .hud-btn {
       pointer-events: auto;
@@ -118,15 +129,30 @@
       font-weight: 800;
     }
 
-    /* JAUGE D'APNÉE (BULLET-TIME) */
+    /* BANNIÈRE DE BIOME EN COURS */
+    #biome-banner {
+      position: absolute;
+      top: 40px;
+      left: 10px;
+      z-index: 9;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(12, 10, 9, 0.72);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 8px;
+      padding: 3px 8px;
+      pointer-events: none;
+    }
+
+    /* JAUGE D'APNÉE */
     #breath-bar-wrap {
       position: absolute;
       top: 42px;
-      left: 50%;
-      transform: translateX(-50%);
+      right: 12px;
       z-index: 10;
-      width: 165px;
-      background: rgba(12, 10, 9, 0.82);
+      width: 120px;
+      background: rgba(12, 10, 9, 0.85);
       border: 1px solid rgba(56, 189, 248, 0.45);
       border-radius: 999px;
       padding: 2px;
@@ -144,9 +170,9 @@
     /* HUD INFÉRIEUR TACTILE */
     #hud-bottom {
       position: absolute;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
       z-index: 10;
       display: flex;
       justify-content: space-between;
@@ -158,39 +184,66 @@
     .left-controls {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
       pointer-events: auto;
     }
 
-    #ammo-box {
-      background: rgba(28, 25, 23, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 6px 10px;
+    .move-row {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
+    }
+
+    .btn-move {
+      width: 52px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(24, 22, 20, 0.92);
+      border: 1.5px solid var(--emerald);
+      color: #6ee7b7;
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+    .btn-move:active {
+      background: var(--emerald);
+      color: #022c22;
+      transform: scale(0.94);
+    }
+
+    #ammo-box {
+      background: rgba(24, 22, 20, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
     }
 
     .bullet {
-      width: 6px;
-      height: 17px;
+      width: 5px;
+      height: 15px;
       border-radius: 3px 3px 1px 1px;
       background: linear-gradient(180deg, #fde047 0%, #d97706 100%);
       transition: opacity 0.15s, transform 0.15s;
     }
     .bullet.empty { opacity: 0.18; transform: scaleY(0.8); }
 
-    .tactical-row { display: flex; gap: 6px; }
+    .tactical-row { display: flex; gap: 5px; }
 
     .btn-tac {
-      background: rgba(28, 25, 23, 0.94);
+      background: rgba(24, 22, 20, 0.94);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px 11px;
+      border-radius: 10px;
+      padding: 8px 9px;
       font-weight: 800;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       cursor: pointer;
     }
 
@@ -240,15 +293,14 @@
       width: 100%;
       padding: 16px;
       text-align: center;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.78);
       max-height: 95vh;
       overflow-y: auto;
     }
 
-    .modal-card h1 { font-size: 1.32rem; color: var(--gold-light); margin-bottom: 4px; }
-    .modal-card p { font-size: 0.78rem; color: var(--muted); line-height: 1.4; margin-bottom: 10px; }
+    .modal-card h1 { font-size: 1.26rem; color: var(--gold-light); margin-bottom: 4px; }
+    .modal-card p { font-size: 0.77rem; color: var(--muted); line-height: 1.4; margin-bottom: 10px; }
 
-    /* ARMURERIE SNIPER */
     .armory-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -271,6 +323,33 @@
     }
 
     .rifle-card strong { display: block; color: var(--gold-light); font-size: 0.73rem; margin-bottom: 2px; }
+
+    /* CARTES DE BONUS ENTRE LES NIVEAUX */
+    .perk-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .perk-card {
+      background: #18181b;
+      border: 1.5px solid #3f3f46;
+      border-radius: 12px;
+      padding: 9px 6px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .perk-card.selected {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .perk-card .icon { font-size: 1.25rem; display: block; margin-bottom: 3px; }
+    .perk-card strong { display: block; color: var(--gold-light); font-size: 0.72rem; margin-bottom: 2px; }
 
     .legend-grid {
       display: grid;
@@ -388,8 +467,9 @@
   <div id="hud-top">
     <div class="hud-pill">🎯 <span class="val" id="ui-level">1/10</span></div>
     <div class="hud-pill">🏆 <span class="val" id="ui-score">0</span>/<span id="ui-target">450</span></div>
+    <div class="hud-pill stealth-pill" id="ui-stealth">🌿 CAMOUFLÉ</div>
     <div class="hud-pill">🪙 <span class="val" id="ui-gold">0</span></div>
-    <div class="hud-pill">⏱️ <span class="val" id="ui-time">45</span>s</div>
+    <div class="hud-pill">⏱️ <span class="val" id="ui-time">50</span>s</div>
     <div class="hud-pill" id="ui-lives">❤️❤️❤️</div>
     <div style="display:flex;gap:4px;">
       <button class="hud-btn" onclick="genererCodeAdmin()">🔑</button>
@@ -397,7 +477,10 @@
     </div>
   </div>
 
-  <!-- JAUGE D'APNÉE / BULLET-TIME -->
+  <!-- NOM DU SECTEUR / BIOME ACTIF -->
+  <div id="biome-banner">🌅 SECTEUR 1 : SAVANE DORÉE (AUBE)</div>
+
+  <!-- JAUGE D'APNÉE -->
   <div id="breath-bar-wrap" title="Endurance Apnée">
     <div id="breath-bar-fill"></div>
   </div>
@@ -407,9 +490,21 @@
   <!-- HUD INFÉRIEUR -->
   <div id="hud-bottom">
     <div class="left-controls">
-      <div id="ammo-box">
-        <div id="bullets-container" style="display:flex;gap:3px;"></div>
-        <span id="ammo-label" style="font-size:0.71rem;font-weight:800;color:#fde68a;margin-left:4px;">8/8</span>
+      <div class="move-row">
+        <button class="btn-move"
+          onpointerdown="moveInput.left = true"
+          onpointerup="moveInput.left = false"
+          onpointerleave="moveInput.left = false"
+          onpointercancel="moveInput.left = false">◀</button>
+        <button class="btn-move"
+          onpointerdown="moveInput.right = true"
+          onpointerup="moveInput.right = false"
+          onpointerleave="moveInput.right = false"
+          onpointercancel="moveInput.right = false">▶</button>
+        <div id="ammo-box">
+          <div id="bullets-container" style="display:flex;gap:2.5px;"></div>
+          <span id="ammo-label" style="font-size:0.68rem;font-weight:800;color:#fde68a;margin-left:3px;">8/8</span>
+        </div>
       </div>
       <div class="tactical-row">
         <button id="scope-btn" class="btn-tac" onclick="toggleZoom()">🔭 ZOOM</button>
@@ -427,8 +522,8 @@
   <!-- ÉCRAN D'ACCUEIL & ARMURERIE -->
   <div id="screen-start" class="overlay">
     <div class="modal-card">
-      <h1>🔭 SAVANE HUNTER SNIPER <span id="vip-badge-title" style="display:none;font-size:0.65rem;background:#10b981;color:#022c22;padding:2px 7px;border-radius:999px;vertical-align:middle;">VIP</span></h1>
-      <p>Glissez le doigt pour viser avec le <strong>collimateur Mil-Dot</strong>, utilisez l'<strong>Apnée</strong> pour ralentir le temps, et épargnez les animaux piégés !</p>
+      <h1>🦁 SAVANE HUNTER EXPÉDITION <span id="vip-badge-title" style="display:none;font-size:0.65rem;background:#10b981;color:#022c22;padding:2px 7px;border-radius:999px;vertical-align:middle;">VIP</span></h1>
+      <p>Après chaque victoire, progressez vers un <strong>nouveau biome</strong> (Aube, Brousse, Crépuscule, Nuit Lunaire, Tempête de Sable) et choisissez une <strong>compétence tactique</strong> !</p>
 
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;margin-bottom:5px;color:var(--gold-light);">
         <span>🔫 <strong>ARMURERIE SNIPER</strong></span>
@@ -438,16 +533,16 @@
 
       <div class="legend-grid">
         <div class="legend-item">
-          <strong>🦆 Pintade / 🦅 Rapace</strong><br/>
-          <span style="color:#34d399;">+50 / +100 pts</span> • En vol
+          <strong>🌿 Camouflage (◀ ▶)</strong><br/>
+          <span style="color:#34d399;">+50 pts Embuscade</span> • Cachette
         </div>
         <div class="legend-item">
-          <strong>🦌 Biche / 🐗 Phacochère</strong><br/>
-          <span style="color:#34d399;">+80 / +110 pts</span> • Au sol
+          <strong>🐆 Léopard / 🐗 Phacochère</strong><br/>
+          <span style="color:#34d399;">+180 / +110 pts</span> • Sol agile
         </div>
         <div class="legend-item">
-          <strong>👑 Aigle Doré & 🪂 Caisse</strong><br/>
-          <span style="color:#fde047;">+300 pts / +10s Chrono</span>
+          <strong>🦅 Rapace / 👑 Aigle Doré</strong><br/>
+          <span style="color:#fde047;">+100 / +300 pts</span> • En vol
         </div>
         <div class="legend-item trap">
           <strong>⚠️ Animal Piégé / Protégé</strong><br/>
@@ -459,7 +554,7 @@
         🏅 Record : <strong id="ui-highscore-start">0 pts</strong> • Rang : <strong id="ui-rank-start">Pisteur</strong>
       </div>
 
-      <button class="btn-primary" onclick="demarrerPartie()">🎯 DÉPLOYER LE SNIPER</button>
+      <button class="btn-primary" onclick="demarrerPartie()">🎯 LANCER L’EXPÉDITION</button>
 
       <div class="btn-row">
         <button class="btn-vip" onclick="ouvrirBoutiqueVIP()">💎 Boutique VIP Wave (Hors-ligne)</button>
@@ -467,7 +562,7 @@
     </div>
   </div>
 
-  <!-- MODALE BOUTIQUE VIP WAVE (MONÉTISATION HORS-LIGNE) -->
+  <!-- MODALE BOUTIQUE VIP WAVE -->
   <div id="screen-vip" class="overlay" style="display:none;">
     <div class="modal-card">
       <h1>💎 PACK LÉGENDE VIP</h1>
@@ -491,21 +586,42 @@
     </div>
   </div>
 
-  <!-- ÉCRAN NIVEAU RÉUSSI -->
+  <!-- ÉCRAN VICTOIRE DU SECTEUR & CHANGEMENT DE NIVEAU -->
   <div id="screen-level" class="overlay" style="display:none;">
     <div class="modal-card">
-      <h1 id="lvl-title">🎉 SECTEUR 1 VALIDÉ !</h1>
-      <p>Précision chirurgicale ! Le prochain secteur comporte davantage d'animaux piégés et des cibles plus rapides.</p>
+      <h1 id="lvl-title">🎉 SECTEUR 1 CONQUIS !</h1>
+      <p id="lvl-next-desc">Prochaine étape : <strong>Brousse Émeraude</strong>. Choisissez votre équipement bonus avant de partir :</p>
+
       <div class="stat-row">
         <div class="stat-box"><span>Score</span><strong id="lvl-score">0</strong></div>
         <div class="stat-box"><span>Précision</span><strong id="lvl-acc">100%</strong></div>
         <div class="stat-box"><span>Or Gagné</span><strong id="lvl-gold">+0 🪙</strong></div>
       </div>
-      <button class="btn-primary" onclick="niveauSuivant()">➡️ SECTEUR SUIVANT</button>
+
+      <!-- CHOIX DE COMPÉTENCE ENTRE CHAQUE NIVEAU -->
+      <div class="perk-grid" id="perk-choices">
+        <div class="perk-card selected" data-perk="LIFE" onclick="choisirBonusNiveau('LIFE', this)">
+          <span class="icon">❤️</span>
+          <strong>+1 Vie</strong>
+          <span style="color:var(--muted);">Soin terrain</span>
+        </div>
+        <div class="perk-card" data-perk="TIME" onclick="choisirBonusNiveau('TIME', this)">
+          <span class="icon">⏱️</span>
+          <strong>+10s Chrono</strong>
+          <span style="color:var(--muted);">Pistage long</span>
+        </div>
+        <div class="perk-card" data-perk="AMBUSH" onclick="choisirBonusNiveau('AMBUSH', this)">
+          <span class="icon">🌿</span>
+          <strong>Embuscade ×2</strong>
+          <span style="color:var(--muted);">+100 pts caché</span>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btn-next-level" onclick="niveauSuivant()">➡️ PASSER AU NIVEAU 2</button>
     </div>
   </div>
 
-  <!-- ÉCRAN GAME OVER / VICTOIRE -->
+  <!-- ÉCRAN GAME OVER / VICTOIRE FINALE -->
   <div id="screen-gameover" class="overlay" style="display:none;">
     <div class="modal-card">
       <h1 id="go-title">💥 FIN DE MISSION</h1>
@@ -552,13 +668,8 @@
     alert(`Code VIP SAVANE HUNTER généré et copié :\n\n${code}`);
   }
 
-  function ouvrirBoutiqueVIP() {
-    document.getElementById('screen-vip').style.display = 'flex';
-  }
-
-  function fermerBoutiqueVIP() {
-    document.getElementById('screen-vip').style.display = 'none';
-  }
+  function ouvrirBoutiqueVIP() { document.getElementById('screen-vip').style.display = 'flex'; }
+  function fermerBoutiqueVIP() { document.getElementById('screen-vip').style.display = 'none'; }
 
   function activerCodeVIP() {
     const raw = document.getElementById('vip-code-input').value.trim().toUpperCase();
@@ -580,7 +691,7 @@
   }
 
   // =========================================================
-  // 2. SYNTHÉTISEUR AUDIO WEB AUDIO API
+  // 2. SYNTHÉTISEUR AUDIO WEB AUDIO API (TIRS + FANFARE VICTOIRE)
   // =========================================================
   let audioCtx = null;
   let soundEnabled = true;
@@ -603,23 +714,23 @@
     initAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
-    const bufferSize = audioCtx.sampleRate * 0.24;
+    const bufferSize = audioCtx.sampleRate * 0.26;
     const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.045));
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.048));
     }
     const noise = audioCtx.createBufferSource();
     noise.buffer = buffer;
 
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1750, now);
-    filter.frequency.exponentialRampToValueAtTime(130, now + 0.24);
+    filter.frequency.setValueAtTime(1850, now);
+    filter.frequency.exponentialRampToValueAtTime(110, now + 0.26);
 
     const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.55, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+    gain.gain.setValueAtTime(0.58, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.26);
 
     noise.connect(filter);
     filter.connect(gain);
@@ -660,6 +771,25 @@
       gain.connect(audioCtx.destination);
       osc.start(now + idx * 0.09);
       osc.stop(now + idx * 0.09 + 0.08);
+    });
+  }
+
+  function playVictoryFanfare() {
+    if (!soundEnabled) return;
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+      gain.gain.setValueAtTime(0.26, now + idx * 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.11 + 0.25);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.11);
+      osc.stop(now + idx * 0.11 + 0.25);
     });
   }
 
@@ -704,8 +834,70 @@
   }
 
   // =========================================================
-  // 3. ARMURERIE SNIPER & NIVEAUX
+  // 3. BIOMES RÉALISTES DYNAMIQUES & NIVEAUX
   // =========================================================
+  const BIOMES = [
+    {
+      name: '🌅 SAVANE DORÉE (AUBE)',
+      sky: ['#1e3a5f', '#7c2d12', '#d97706', '#fef08a'],
+      sunColor: 'rgba(255, 251, 235, 0.92)',
+      sunGlow: 'rgba(253, 224, 71, 0.45)',
+      hillColor: '#5c2d16',
+      midGround: ['#854d0e', '#4d7c0f', '#365314'],
+      foreGround: ['#273f0e', '#1a2e05', '#090e04'],
+      isNight: false,
+      isSandstorm: false
+    },
+    {
+      name: '🌿 BROUSSE ÉMERAUDE (ZÉNITH)',
+      sky: ['#0369a1', '#0ea5e9', '#7dd3fc', '#e0f2fe'],
+      sunColor: 'rgba(255, 255, 255, 0.96)',
+      sunGlow: 'rgba(254, 240, 138, 0.35)',
+      hillColor: '#1e3a2f',
+      midGround: ['#15803d', '#166534', '#14532d'],
+      foreGround: ['#14532d', '#052e16', '#021c0d'],
+      isNight: false,
+      isSandstorm: false
+    },
+    {
+      name: '🔥 CRÉPUSCULE ROUGE (SOIR)',
+      sky: ['#3b0764', '#9f1239', '#ea580c', '#fde047'],
+      sunColor: 'rgba(254, 215, 170, 0.95)',
+      sunGlow: 'rgba(249, 115, 22, 0.5)',
+      hillColor: '#450a0a',
+      midGround: ['#7c2d12', '#713f12', '#3f6212'],
+      foreGround: ['#365314', '#1c1917', '#09090b'],
+      isNight: false,
+      isSandstorm: false
+    },
+    {
+      name: '🌙 CHASSE NOCTURNE (PLEINE LUNE)',
+      sky: ['#020617', '#0f172a', '#1e293b', '#334155'],
+      sunColor: 'rgba(241, 245, 249, 0.96)',
+      sunGlow: 'rgba(148, 163, 184, 0.32)',
+      hillColor: '#090d16',
+      midGround: ['#0f172a', '#064e3b', '#022c22'],
+      foreGround: ['#022c22', '#090d16', '#020617'],
+      isNight: true,
+      isSandstorm: false
+    },
+    {
+      name: '🌪️ TEMPÊTE HARMATTAN (SAHEL)',
+      sky: ['#78350f', '#b45309', '#d97706', '#fde68a'],
+      sunColor: 'rgba(254, 243, 199, 0.65)',
+      sunGlow: 'rgba(217, 119, 6, 0.45)',
+      hillColor: '#78350f',
+      midGround: ['#a16207', '#854d0e', '#713f12'],
+      foreGround: ['#713f12', '#451a03', '#1c1917'],
+      isNight: false,
+      isSandstorm: true
+    }
+  ];
+
+  function getBiomeForLevel(lvl) {
+    return BIOMES[(lvl - 1) % BIOMES.length];
+  }
+
   const RIFLES = [
     { id: 'SAVANE_762', name: 'Savane 7.62', price: 0, ammo: 8, zoomScale: 1.32, swayMult: 1.0, goldBonus: 1.0, desc: '8 balles • Zoom ×2.2' },
     { id: 'KALAHARI_308', name: 'Kalahari .308', price: 450, ammo: 10, zoomScale: 1.48, swayMult: 0.65, goldBonus: 1.25, desc: '10 balles • Stable +25% Or' },
@@ -714,20 +906,27 @@
 
   const MAX_LEVEL = 10;
   const LEVELS_CONFIG = [
-    { level: 1, target: 450,  time: 45, speedMult: 1.0,  spawnInterval: 1500, trapChance: 0.12 },
-    { level: 2, target: 950,  time: 45, speedMult: 1.18, spawnInterval: 1380, trapChance: 0.18 },
-    { level: 3, target: 1600, time: 42, speedMult: 1.35, spawnInterval: 1260, trapChance: 0.22 },
-    { level: 4, target: 2350, time: 42, speedMult: 1.52, spawnInterval: 1150, trapChance: 0.25 },
-    { level: 5, target: 3200, time: 40, speedMult: 1.70, spawnInterval: 1050, trapChance: 0.28 },
-    { level: 6, target: 4150, time: 40, speedMult: 1.88, spawnInterval: 960,  trapChance: 0.30 },
-    { level: 7, target: 5200, time: 38, speedMult: 2.05, spawnInterval: 880,  trapChance: 0.33 },
-    { level: 8, target: 6400, time: 38, speedMult: 2.25, spawnInterval: 820,  trapChance: 0.35 },
-    { level: 9, target: 7700, time: 36, speedMult: 2.45, spawnInterval: 760,  trapChance: 0.38 },
-    { level: 10, target: 9200, time: 35, speedMult: 2.68, spawnInterval: 700, trapChance: 0.40 }
+    { level: 1, target: 450,  time: 50, speedMult: 0.95, spawnInterval: 1550, trapChance: 0.12 },
+    { level: 2, target: 950,  time: 50, speedMult: 1.12, spawnInterval: 1420, trapChance: 0.18 },
+    { level: 3, target: 1600, time: 48, speedMult: 1.28, spawnInterval: 1300, trapChance: 0.22 },
+    { level: 4, target: 2350, time: 46, speedMult: 1.44, spawnInterval: 1180, trapChance: 0.25 },
+    { level: 5, target: 3200, time: 45, speedMult: 1.60, spawnInterval: 1080, trapChance: 0.28 },
+    { level: 6, target: 4150, time: 44, speedMult: 1.78, spawnInterval: 980,  trapChance: 0.30 },
+    { level: 7, target: 5200, time: 42, speedMult: 1.95, spawnInterval: 900,  trapChance: 0.33 },
+    { level: 8, target: 6400, time: 42, speedMult: 2.15, spawnInterval: 840,  trapChance: 0.35 },
+    { level: 9, target: 7700, time: 40, speedMult: 2.35, spawnInterval: 780,  trapChance: 0.38 },
+    { level: 10, target: 9200, time: 38, speedMult: 2.55, spawnInterval: 720, trapChance: 0.40 }
   ];
 
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
+  const moveInput = { left: false, right: false };
+
+  const COVER_ZONES = [
+    { type: 'BUSH', rx: 0.18, radius: 46 },
+    { type: 'BAOBAB', rx: 0.50, radius: 56 },
+    { type: 'ACACIA_BUSH', rx: 0.82, radius: 48 }
+  ];
 
   let state = {
     running: false,
@@ -736,13 +935,19 @@
     levelGoldEarned: 0,
     lives: 3,
     ammo: 8,
-    timeLeft: 45,
+    timeLeft: 50,
     combo: 0,
     shotsFired: 0,
     shotsHit: 0,
     zoomed: false,
     breathActive: false,
     breathEnergy: 100,
+    hunterX: window.innerWidth * 0.5,
+    hunterWalkPhase: 0,
+    hunterHidden: true,
+    hunterShotFlash: 0,
+    selectedPerk: 'LIFE',
+    ambushBonusValue: 50,
     gold: parseInt(localStorage.getItem('sh_gold') || '0', 10),
     highScore: parseInt(localStorage.getItem('sh_highscore') || '0', 10),
     unlockedRifles: JSON.parse(localStorage.getItem('sh_rifles') || '["SAVANE_762"]'),
@@ -750,11 +955,35 @@
     entities: [],
     particles: [],
     floatingTexts: [],
-    crosshair: { x: window.innerWidth / 2, y: window.innerHeight / 2, recoil: 0 },
+    grassBlades: [],
+    stars: [],
+    crosshair: { x: window.innerWidth / 2, y: window.innerHeight * 0.45, recoil: 0 },
     lastSpawn: 0,
     timerInterval: null,
     animFrameId: null
   };
+
+  function initEnvironmentDetails() {
+    state.grassBlades = [];
+    for (let i = 0; i < 65; i++) {
+      state.grassBlades.push({
+        x: Math.random() * canvas.width,
+        y: canvas.height * (0.71 + Math.random() * 0.25),
+        h: 12 + Math.random() * 20,
+        phase: Math.random() * Math.PI * 2,
+        tone: Math.random() < 0.5 ? '#ca8a04' : '#4d7c0f'
+      });
+    }
+    state.stars = [];
+    for (let i = 0; i < 45; i++) {
+      state.stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * (canvas.height * 0.55),
+        r: 0.8 + Math.random() * 1.5,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
 
   function getCurrentRifle() {
     return RIFLES.find(r => r.id === state.equippedRifleId) || RIFLES[0];
@@ -815,13 +1044,49 @@
   function resizeCanvas() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
+    state.hunterX = Math.max(40, Math.min(canvas.width - 40, state.hunterX));
+    initEnvironmentDetails();
   }
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
   renderArmory();
 
   // =========================================================
-  // 4. LUNETTE ZOOM, APNÉE (BULLET-TIME) & MUNITIONS
+  // 4. CLAVIER PC + TACTILE DÉPLACEMENT CHASSEUR
+  // =========================================================
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'q') moveInput.left = true;
+    if (e.key === 'ArrowRight' || e.key === 'd') moveInput.right = true;
+    if (e.key === ' ') { e.preventDefault(); tirerDepuisCollimateur(); }
+    if (e.key === 'r' || e.key === 'R') rechargerArme();
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'q') moveInput.left = false;
+    if (e.key === 'ArrowRight' || e.key === 'd') moveInput.right = false;
+  });
+
+  function checkHunterCover() {
+    let hidden = false;
+    for (const z of COVER_ZONES) {
+      const zx = canvas.width * z.rx;
+      if (Math.abs(state.hunterX - zx) <= z.radius) {
+        hidden = true;
+        break;
+      }
+    }
+    state.hunterHidden = hidden;
+    const pill = document.getElementById('ui-stealth');
+    if (hidden) {
+      pill.textContent = '🌿 CAMOUFLÉ';
+      pill.classList.remove('exposed');
+    } else {
+      pill.textContent = '👁️ À DÉCOUVERT';
+      pill.classList.add('exposed');
+    }
+  }
+
+  // =========================================================
+  // 5. LUNETTE ZOOM, APNÉE & MUNITIONS
   // =========================================================
   function toggleZoom() {
     state.zoomed = !state.zoomed;
@@ -865,28 +1130,30 @@
     state.ammo = maxAmmo;
     playReloadSound();
     renderBullets();
-    ajouterTexteFlottant(canvas.width / 2, canvas.height - 95, 'CHARGEUR PLEIN !', '#fde68a');
+    ajouterTexteFlottant(state.hunterX, canvas.height * 0.72, '🔄 CHARGEUR PLEIN', '#fde68a');
   }
 
   function majHUD() {
     const cfg = LEVELS_CONFIG[state.level - 1];
+    const biome = getBiomeForLevel(state.level);
     document.getElementById('ui-level').textContent = `${state.level}/${MAX_LEVEL}`;
     document.getElementById('ui-score').textContent = state.score;
     document.getElementById('ui-target').textContent = cfg.target;
     document.getElementById('ui-gold').textContent = state.gold;
     document.getElementById('ui-time').textContent = state.timeLeft;
     document.getElementById('ui-lives').textContent = '❤️'.repeat(Math.max(0, state.lives)) || '💀';
+    document.getElementById('biome-banner').textContent = `SECTEUR ${state.level} : ${biome.name}`;
     renderBullets();
   }
 
   // =========================================================
-  // 5. CRÉATION DES CIBLES
+  // 6. CRÉATION DES CIBLES (ANTILOPE, PHACOCHÈRE, LÉOPARD, RAPACES)
   // =========================================================
   function spawnEntity() {
     const cfg = LEVELS_CONFIG[state.level - 1];
     const fromLeft = Math.random() < 0.5;
     const roll = Math.random();
-    const groundY = canvas.height * 0.78;
+    const groundY = canvas.height * 0.67;
 
     let type = 'BIRD_NORMAL';
     let isTrap = false;
@@ -895,10 +1162,10 @@
     let points = 50;
     let goldReward = 8;
     let radius = 26;
-    let baseSpeed = 2.4;
-    let y = 90 + Math.random() * (canvas.height * 0.44);
-    let waveAmp = 18;
-    let waveFreq = 0.04;
+    let baseSpeed = 2.2;
+    let y = 85 + Math.random() * (canvas.height * 0.36);
+    let waveAmp = 16;
+    let waveFreq = 0.038;
 
     if (roll < 0.11) {
       isBonus = true;
@@ -907,27 +1174,42 @@
       points = isCrate ? 150 : 300;
       goldReward = isCrate ? 25 : 45;
       radius = 27;
-      baseSpeed = isCrate ? 1.5 : 3.6;
-      y = isCrate ? 85 : (95 + Math.random() * (canvas.height * 0.35));
-      waveAmp = isCrate ? 6 : 32;
+      baseSpeed = isCrate ? 1.45 : 3.4;
+      y = isCrate ? 82 : (90 + Math.random() * (canvas.height * 0.30));
+      waveAmp = isCrate ? 6 : 28;
     } else if (roll < 0.11 + cfg.trapChance) {
       isTrap = true;
-      isGround = Math.random() < 0.4;
+      isGround = Math.random() < 0.45;
       type = isGround ? 'TRAP_FAWN' : 'TRAP_CRANE';
       points = -150;
       goldReward = 0;
       radius = 28;
-      baseSpeed = 2.1;
-      y = isGround ? groundY : (100 + Math.random() * (canvas.height * 0.42));
-      waveAmp = isGround ? 0 : 14;
-    } else if (Math.random() < 0.36) {
+      baseSpeed = 1.95;
+      y = isGround ? groundY : (95 + Math.random() * (canvas.height * 0.35));
+      waveAmp = isGround ? 0 : 12;
+    } else if (Math.random() < 0.46) {
       isGround = true;
-      type = Math.random() < 0.65 ? 'DEER' : 'BOAR';
-      points = type === 'DEER' ? 80 : 110;
-      goldReward = type === 'DEER' ? 12 : 16;
-      radius = 30;
-      baseSpeed = type === 'DEER' ? 2.7 : 3.2;
-      y = groundY + (Math.random() * 16 - 8);
+      const gRoll = Math.random();
+      if (state.level >= 2 && gRoll < 0.28) {
+        type = 'LEOPARD';
+        points = 180;
+        goldReward = 26;
+        radius = 30;
+        baseSpeed = 3.55;
+      } else if (gRoll < 0.65) {
+        type = 'DEER';
+        points = 80;
+        goldReward = 12;
+        radius = 31;
+        baseSpeed = 2.4;
+      } else {
+        type = 'BOAR';
+        points = 110;
+        goldReward = 16;
+        radius = 31;
+        baseSpeed = 2.9;
+      }
+      y = groundY + (Math.random() * 24 - 8);
       waveAmp = 0;
     } else {
       const isEagle = state.level >= 2 && Math.random() < 0.38;
@@ -935,22 +1217,23 @@
       points = isEagle ? 100 : 50;
       goldReward = isEagle ? 15 : 8;
       radius = isEagle ? 23 : 26;
-      baseSpeed = isEagle ? 3.3 : 2.3;
-      waveAmp = isEagle ? 34 : 18;
-      waveFreq = isEagle ? 0.065 : 0.038;
+      baseSpeed = isEagle ? 3.1 : 2.2;
+      waveAmp = isEagle ? 30 : 16;
+      waveFreq = isEagle ? 0.062 : 0.036;
     }
 
-    const vx = (fromLeft ? 1 : -1) * baseSpeed * cfg.speedMult * (canvas.width / 750 + 0.55);
+    const vx = (fromLeft ? 1 : -1) * baseSpeed * cfg.speedMult * (canvas.width / 750 + 0.52);
 
     state.entities.push({
       id: Math.random(),
       type, isTrap, isBonus, isGround,
       points, goldReward, radius,
-      x: fromLeft ? -45 : canvas.width + 45,
+      x: fromLeft ? -48 : canvas.width + 48,
       y, baseY: y, vx,
       phase: Math.random() * Math.PI * 2,
       waveAmp, waveFreq,
       wingAngle: 0,
+      alerted: false,
       hit: false
     });
   }
@@ -975,14 +1258,14 @@
   }
 
   // =========================================================
-  // 6. VISÉE TACTILE & TIR AU COLLIMATEUR
+  // 7. VISÉE TACTILE & TIR AU COLLIMATEUR
   // =========================================================
   function getTargetUnderCrosshair(cx, cy) {
     for (let i = state.entities.length - 1; i >= 0; i--) {
       const ent = state.entities[i];
       if (ent.hit) continue;
       const dist = Math.hypot(cx - ent.x, cy - ent.y);
-      if (dist <= ent.radius + 15) return { ent, index: i, dist };
+      if (dist <= ent.radius + 16) return { ent, index: i, dist };
     }
     return null;
   }
@@ -1000,9 +1283,20 @@
     state.ammo--;
     state.shotsFired++;
     state.crosshair.recoil = 20;
+    state.hunterShotFlash = 1.0;
     playShotSound();
     renderBullets();
     creerExplosion(x, y, '#fde047', 8);
+
+    if (!state.hunterHidden) {
+      state.entities.forEach(ent => {
+        if (!ent.isTrap && !ent.alerted && Math.abs(ent.x - state.hunterX) < canvas.width * 0.42) {
+          ent.alerted = true;
+          ent.vx *= 1.65;
+          ajouterTexteFlottant(ent.x, ent.y - 30, '❗ REPÉRÉ !', '#fb923c');
+        }
+      });
+    }
 
     const locked = getTargetUnderCrosshair(x, y);
     if (locked) {
@@ -1020,8 +1314,9 @@
       } else {
         state.shotsHit++;
         state.combo++;
+        const stealthBonus = state.hunterHidden ? state.ambushBonusValue : 0;
         const bonusCombo = state.combo >= 3 ? Math.round(ent.points * 0.25) : 0;
-        const totalGain = ent.points + bonusCombo;
+        const totalGain = ent.points + bonusCombo + stealthBonus;
         const goldGain = Math.round(ent.goldReward * rifle.goldBonus);
 
         state.score += totalGain;
@@ -1042,8 +1337,9 @@
         } else {
           playHitSound('NORMAL');
           creerExplosion(ent.x, ent.y, '#34d399', 18);
-          const label = bonusCombo > 0 ? `+${totalGain} (×${state.combo}) +${goldGain}🪙` : `+${totalGain} (+${goldGain}🪙)`;
-          ajouterTexteFlottant(ent.x, ent.y - 22, label, '#6ee7b7');
+          const prefix = ent.type === 'LEOPARD' ? '🐆 LÉOPARD ' : '';
+          const tag = stealthBonus > 0 ? `🌿 ${prefix}EMBUSCADE +${totalGain}` : `${prefix}+${totalGain}`;
+          ajouterTexteFlottant(ent.x, ent.y - 22, `${tag} (+${goldGain}🪙)`, '#6ee7b7');
         }
       }
 
@@ -1100,93 +1396,305 @@
     if (isDragging) {
       const sens = state.zoomed ? 1.15 : 1.35;
       state.crosshair.x = Math.max(20, Math.min(canvas.width - 20, crossStartX + (px - dragStartX) * sens));
-      state.crosshair.y = Math.max(50, Math.min(canvas.height - 60, crossStartY + (py - dragStartY) * sens));
+      state.crosshair.y = Math.max(48, Math.min(canvas.height - 65, crossStartY + (py - dragStartY) * sens));
     }
   });
 
   canvas.addEventListener('pointerup', () => { isDragging = false; });
 
   // =========================================================
-  // 7. DESSIN DU DÉCOR, DES CIBLES & DU COLLIMATEUR
+  // 8. RENDU RÉALISTE DES 5 BIOMES, COUVERTURES & CHASSEUR
   // =========================================================
-  function drawBackground() {
+  function drawRealisticSavanna() {
     const w = canvas.width;
     const h = canvas.height;
+    const t = Date.now() * 0.0015;
+    const biome = getBiomeForLevel(state.level);
 
-    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
-    sky.addColorStop(0, '#1e1b4b');
-    sky.addColorStop(0.45, '#9a3412');
-    sky.addColorStop(0.85, '#f59e0b');
-    sky.addColorStop(1, '#fde68a');
+    // 1. Ciel dynamique selon le biome du niveau
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.68);
+    sky.addColorStop(0, biome.sky[0]);
+    sky.addColorStop(0.35, biome.sky[1]);
+    sky.addColorStop(0.72, biome.sky[2]);
+    sky.addColorStop(1, biome.sky[3]);
     ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(0, 0, w, h * 0.68);
 
-    ctx.fillStyle = 'rgba(254, 240, 138, 0.35)';
-    ctx.beginPath();
-    ctx.arc(w * 0.75, h * 0.32, Math.min(w, h) * 0.11, 0, Math.PI * 2);
-    ctx.fill();
+    // Étoiles scintillantes si niveau Nocturne
+    if (biome.isNight) {
+      state.stars.forEach(s => {
+        const alpha = 0.4 + 0.6 * Math.abs(Math.sin(t * 2 + s.phase));
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
 
-    ctx.fillStyle = '#451a03';
+    // 2. Soleil ou Pleine Lune
+    const sunX = w * 0.74;
+    const sunY = h * 0.25;
+    const sunHalo = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, Math.min(w, h) * 0.26);
+    sunHalo.addColorStop(0, biome.sunColor);
+    sunHalo.addColorStop(0.24, biome.sunGlow);
+    sunHalo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = sunHalo;
+    ctx.fillRect(0, 0, w, h * 0.68);
+
+    // 3. Reliefs lointains
+    ctx.fillStyle = biome.hillColor;
     ctx.beginPath();
-    ctx.moveTo(0, h * 0.74);
-    ctx.quadraticCurveTo(w * 0.25, h * 0.62, w * 0.55, h * 0.73);
-    ctx.quadraticCurveTo(w * 0.82, h * 0.64, w, h * 0.72);
-    ctx.lineTo(w, h);
-    ctx.lineTo(0, h);
+    ctx.moveTo(0, h * 0.65);
+    ctx.quadraticCurveTo(w * 0.22, h * 0.52, w * 0.48, h * 0.63);
+    ctx.quadraticCurveTo(w * 0.76, h * 0.50, w, h * 0.62);
+    ctx.lineTo(w, h * 0.70);
+    ctx.lineTo(0, h * 0.70);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#1c1917';
-    const bx = w * 0.13;
-    const by = h * 0.75;
-    ctx.fillRect(bx - 12, by - 75, 24, 75);
-    ctx.beginPath();
-    ctx.arc(bx, by - 85, 42, Math.PI, 0);
-    ctx.fill();
+    // 4. Plaine intermédiaire
+    const midGround = ctx.createLinearGradient(0, h * 0.63, 0, h * 0.78);
+    midGround.addColorStop(0, biome.midGround[0]);
+    midGround.addColorStop(0.5, biome.midGround[1]);
+    midGround.addColorStop(1, biome.midGround[2]);
+    ctx.fillStyle = midGround;
+    ctx.fillRect(0, h * 0.63, w, h * 0.15);
 
-    const ground = ctx.createLinearGradient(0, h * 0.74, 0, h);
-    ground.addColorStop(0, '#365314');
-    ground.addColorStop(0.35, '#1a2e05');
-    ground.addColorStop(1, '#090d04');
-    ctx.fillStyle = ground;
-    ctx.fillRect(0, h * 0.74, w, h * 0.26);
+    // 5. Premier plan du tireur
+    const foreGround = ctx.createLinearGradient(0, h * 0.76, 0, h);
+    foreGround.addColorStop(0, biome.foreGround[0]);
+    foreGround.addColorStop(0.45, biome.foreGround[1]);
+    foreGround.addColorStop(1, biome.foreGround[2]);
+    ctx.fillStyle = foreGround;
+    ctx.fillRect(0, h * 0.76, w, h * 0.24);
+
+    // Sentier de piste
+    const trail = ctx.createLinearGradient(0, h * 0.80, 0, h * 0.90);
+    trail.addColorStop(0, 'rgba(120, 53, 15, 0.48)');
+    trail.addColorStop(1, 'rgba(41, 20, 5, 0.82)');
+    ctx.fillStyle = trail;
+    ctx.fillRect(0, h * 0.80, w, h * 0.10);
+
+    // 6. Herbes hautes au vent (vent plus fort pendant la tempête Harmattan)
+    const windMult = biome.isSandstorm ? 2.6 : 1.0;
+    state.grassBlades.forEach(g => {
+      const sway = Math.sin(t * windMult + g.phase) * 4 * windMult;
+      ctx.strokeStyle = biome.isNight ? '#065f46' : g.tone;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(g.x, g.y);
+      ctx.quadraticCurveTo(g.x + sway * 0.5, g.y - g.h * 0.5, g.x + sway, g.y - g.h);
+      ctx.stroke();
+    });
+
+    // Voile de poussière dorée si niveau Tempête Harmattan
+    if (biome.isSandstorm) {
+      ctx.fillStyle = 'rgba(217, 119, 6, 0.18)';
+      ctx.fillRect(0, 0, w, h);
+    }
   }
 
-  function drawEntity(ent) {
+  function drawRealisticCoversAndHunter() {
+    const w = canvas.width;
+    const h = canvas.height;
+    const groundHunterY = h * 0.85;
+    const biome = getBiomeForLevel(state.level);
+
+    // Baobab central
+    const baoX = w * 0.50;
+    const baoBaseY = h * 0.85;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+    ctx.beginPath();
+    ctx.ellipse(baoX, baoBaseY + 4, 65, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const trunkGrad = ctx.createLinearGradient(baoX - 28, 0, baoX + 28, 0);
+    trunkGrad.addColorStop(0, '#292524');
+    trunkGrad.addColorStop(0.45, '#57534e');
+    trunkGrad.addColorStop(1, '#1c1917');
+    ctx.fillStyle = trunkGrad;
+    ctx.beginPath();
+    ctx.moveTo(baoX - 34, baoBaseY);
+    ctx.quadraticCurveTo(baoX - 22, baoBaseY - 70, baoX - 26, baoBaseY - 130);
+    ctx.lineTo(baoX + 26, baoBaseY - 130);
+    ctx.quadraticCurveTo(baoX + 22, baoBaseY - 70, baoX + 34, baoBaseY);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = biome.isNight ? '#064e3b' : '#14532d';
+    ctx.beginPath();
+    ctx.ellipse(baoX, baoBaseY - 142, 78, 28, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = biome.isNight ? '#047857' : '#166534';
+    ctx.beginPath();
+    ctx.ellipse(baoX - 25, baoBaseY - 148, 45, 20, 0, 0, Math.PI * 2);
+    ctx.ellipse(baoX + 28, baoBaseY - 146, 45, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tireur
+    drawHunterCharacter(state.hunterX, groundHunterY);
+
+    // Buissons de couverture
+    [COVER_ZONES[0], COVER_ZONES[2]].forEach((bush, idx) => {
+      const bx = w * bush.rx;
+      const by = h * 0.86;
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath();
+      ctx.ellipse(bx, by + 3, 52, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const shades = biome.isNight ? ['#022c22', '#064e3b', '#065f46'] : ['#14532d', '#166534', '#15803d'];
+      [[-24, -14, 24], [24, -14, 24], [0, -24, 28], [-12, -8, 20], [14, -8, 20]].forEach(([ox, oy, r], i) => {
+        ctx.fillStyle = shades[(i + idx) % shades.length];
+        ctx.beginPath();
+        ctx.arc(bx + ox, by + oy, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    });
+
+    if (state.hunterHidden) {
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.arc(state.hunterX, groundHunterY - 26, 36, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  function drawHunterCharacter(hx, hy) {
+    ctx.save();
+    ctx.translate(hx, hy);
+
+    const crouchY = state.hunterHidden ? 9 : 0;
+    const walkBob = (moveInput.left || moveInput.right) ? Math.sin(state.hunterWalkPhase) * 3 : 0;
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(0, 3, 22, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const facingLeft = state.crosshair.x < hx;
+    if (facingLeft) ctx.scale(-1, 1);
+
+    const stride = (moveInput.left || moveInput.right) ? Math.sin(state.hunterWalkPhase) * 7 : 0;
+    ctx.strokeStyle = '#3f6212';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-4, -22 + crouchY); ctx.lineTo(-7 - stride, -2);
+    ctx.moveTo(5, -22 + crouchY);  ctx.lineTo(8 + stride, -2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#292524';
+    ctx.fillRect(-11 - stride, -4, 9, 5);
+    ctx.fillRect(4 + stride, -4, 9, 5);
+
+    ctx.fillStyle = '#365314';
+    ctx.beginPath();
+    ctx.roundRect(-11, -46 + crouchY + walkBob, 22, 26, 6);
+    ctx.fill();
+
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(-8, -42 + crouchY + walkBob, 16, 16);
+
+    ctx.fillStyle = '#92400e';
+    ctx.beginPath();
+    ctx.arc(1, -54 + crouchY + walkBob, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#4d7c0f';
+    ctx.beginPath();
+    ctx.ellipse(1, -58 + crouchY + walkBob, 14, 3.5, -0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(1, -59 + crouchY + walkBob, 7, Math.PI, 0);
+    ctx.fill();
+
+    const dx = Math.abs(state.crosshair.x - hx);
+    const dy = state.crosshair.y - (hy - 38 + crouchY);
+    const aimAngle = Math.max(-0.95, Math.min(0.25, Math.atan2(dy, Math.max(40, dx))));
+
+    ctx.save();
+    ctx.translate(2, -38 + crouchY + walkBob);
+    ctx.rotate(aimAngle);
+
+    ctx.fillStyle = '#1c1917';
+    ctx.fillRect(-12, -2, 46, 4.5);
+    ctx.fillStyle = '#09090b';
+    ctx.Rect ? ctx.fillRect(2, -7, 18, 4) : ctx.fillRect(2, -7, 18, 4);
+    ctx.fillStyle = '#52525b';
+    ctx.fillRect(34, -2.5, 8, 5.5);
+
+    ctx.strokeStyle = state.hunterHidden ? 'rgba(16, 185, 129, 0.25)' : 'rgba(239, 68, 68, 0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(42, 0);
+    ctx.lineTo(140, 0);
+    ctx.stroke();
+
+    if (state.hunterShotFlash > 0) {
+      ctx.fillStyle = `rgba(253, 224, 71, ${state.hunterShotFlash})`;
+      ctx.beginPath();
+      ctx.moveTo(42, 0);
+      ctx.lineTo(64, -9);
+      ctx.lineTo(56, 0);
+      ctx.lineTo(64, 9);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // =========================================================
+  // 9. DESSIN RÉALISTE DES ANIMAUX (AVEC LÉOPARD) & COLLIMATEUR
+  // =========================================================
+  function drawRealisticAnimal(ent) {
+    const biome = getBiomeForLevel(state.level);
     ctx.save();
     ctx.translate(ent.x, ent.y);
+
+    if (ent.isGround) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(0, 22, 24, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     if (ent.isTrap) {
       const pulse = 0.55 + 0.45 * Math.sin(Date.now() * 0.012);
       ctx.strokeStyle = `rgba(239, 68, 68, ${pulse})`;
-      ctx.lineWidth = 3;
-      ctx.setLineDash([6, 4]);
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 4]);
       ctx.beginPath();
       ctx.arc(0, 0, ent.radius + 8, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.fillStyle = '#ef4444';
-      ctx.font = 'bold 11px sans-serif';
+      ctx.fillStyle = '#fca5a5';
+      ctx.font = 'bold 10px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('⚠️ PIÉGÉ', 0, -ent.radius - 12);
+      ctx.fillText('⚠️ PROTÉGÉ', 0, -ent.radius - 11);
     }
 
     if (ent.type === 'BONUS_CRATE') {
       ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(-14, -12); ctx.lineTo(-8, 4);
-      ctx.moveTo(14, -12); ctx.lineTo(8, 4);
+      ctx.moveTo(-15, -13); ctx.lineTo(-8, 4);
+      ctx.moveTo(15, -13); ctx.lineTo(8, 4);
       ctx.stroke();
-      ctx.fillStyle = '#38bdf8';
+      ctx.fillStyle = '#0284c7';
       ctx.beginPath();
-      ctx.arc(0, -12, 16, Math.PI, 0);
+      ctx.arc(0, -13, 17, Math.PI, 0);
       ctx.fill();
-      ctx.fillStyle = '#d97706';
-      ctx.fillRect(-11, 2, 22, 18);
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(-12, 2, 24, 19);
       ctx.strokeStyle = '#fde68a';
-      ctx.strokeRect(-11, 2, 22, 18);
+      ctx.strokeRect(-12, 2, 24, 19);
       ctx.restore();
       return;
     }
@@ -1194,46 +1702,138 @@
     if (ent.vx < 0) ctx.scale(-1, 1);
 
     if (!ent.isGround) {
-      const wingY = Math.sin(ent.wingAngle) * 14;
-      ctx.fillStyle = ent.isBonus ? '#facc15' : (ent.isTrap ? '#f87171' : (ent.type === 'BIRD_EAGLE' ? '#78350f' : '#fef3c7'));
+      const wingY = Math.sin(ent.wingAngle) * 15;
+      const bodyGrad = ctx.createLinearGradient(0, -10, 0, 10);
+      if (ent.isBonus) {
+        bodyGrad.addColorStop(0, '#fef08a');
+        bodyGrad.addColorStop(1, '#ca8a04');
+      } else if (ent.isTrap) {
+        bodyGrad.addColorStop(0, '#fecaca');
+        bodyGrad.addColorStop(1, '#dc2626');
+      } else if (ent.type === 'BIRD_EAGLE') {
+        bodyGrad.addColorStop(0, '#78350f');
+        bodyGrad.addColorStop(1, '#292524');
+      } else {
+        bodyGrad.addColorStop(0, '#e7e5e4');
+        bodyGrad.addColorStop(1, '#57534e');
+      }
+
+      ctx.fillStyle = '#292524';
       ctx.beginPath();
-      ctx.ellipse(0, 0, 18, 9, 0, 0, Math.PI * 2);
+      ctx.moveTo(-15, 0); ctx.lineTo(-27, -6); ctx.lineTo(-25, 5);
+      ctx.closePath();
       ctx.fill();
+
+      ctx.fillStyle = bodyGrad;
       ctx.beginPath();
-      ctx.arc(16, -4, 7, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 19, 8.5, -0.08, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.fillStyle = ent.type === 'BIRD_EAGLE' ? '#fafaf9' : bodyGrad;
+      ctx.beginPath();
+      ctx.arc(17, -4, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Œil brillant en mode Chasse Nocturne
+      ctx.fillStyle = biome.isNight ? '#fde047' : '#09090b';
+      ctx.beginPath();
+      ctx.arc(19, -5, biome.isNight ? 2.1 : 1.4, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = '#f59e0b';
       ctx.beginPath();
       ctx.moveTo(22, -5); ctx.lineTo(31, -2); ctx.lineTo(22, 1);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = ent.isBonus ? '#fef08a' : (ent.isTrap ? '#fca5a5' : '#d97706');
-      ctx.lineWidth = 4;
+
+      ctx.fillStyle = ent.isBonus ? '#eab308' : (ent.type === 'BIRD_EAGLE' ? '#451a03' : '#78716c');
       ctx.beginPath();
       ctx.moveTo(-4, -2);
-      ctx.quadraticCurveTo(2, -18 + wingY, -14, -14 + wingY);
-      ctx.stroke();
+      ctx.quadraticCurveTo(6, -22 + wingY, -18, -16 + wingY);
+      ctx.quadraticCurveTo(-10, -6, -4, -2);
+      ctx.fill();
     } else {
-      const legSwing = Math.sin(ent.wingAngle * 1.4) * 7;
-      ctx.fillStyle = ent.isTrap ? '#fca5a5' : (ent.type === 'DEER' ? '#d97706' : '#57534e');
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 22, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(18, -12, 7, 9, -0.3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#fde68a';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(16, -19); ctx.lineTo(12, -28);
-      ctx.moveTo(20, -19); ctx.lineTo(23, -27);
-      ctx.stroke();
-      ctx.strokeStyle = ent.isTrap ? '#ef4444' : '#78350f';
+      const legSwing = Math.sin(ent.wingAngle * (ent.alerted ? 2.1 : 1.5)) * 8;
+      const furGrad = ctx.createLinearGradient(0, -14, 0, 14);
+      if (ent.isTrap) {
+        furGrad.addColorStop(0, '#fca5a5');
+        furGrad.addColorStop(1, '#991b1b');
+      } else if (ent.type === 'LEOPARD') {
+        furGrad.addColorStop(0, '#facc15');
+        furGrad.addColorStop(0.7, '#ca8a04');
+        furGrad.addColorStop(1, '#fef9c3');
+      } else if (ent.type === 'DEER') {
+        furGrad.addColorStop(0, '#d97706');
+        furGrad.addColorStop(0.7, '#b45309');
+        furGrad.addColorStop(1, '#fef3c7');
+      } else {
+        furGrad.addColorStop(0, '#57534e');
+        furGrad.addColorStop(1, '#292524');
+      }
+
+      ctx.strokeStyle = ent.isTrap ? '#ef4444' : (ent.type === 'LEOPARD' ? '#a16207' : '#451a03');
       ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(-12, 9); ctx.lineTo(-14 - legSwing, 23);
-      ctx.moveTo(12, 9); ctx.lineTo(14 + legSwing, 23);
+      ctx.moveTo(-13, 8); ctx.lineTo(-16 - legSwing, 22);
+      ctx.moveTo(-9, 8);  ctx.lineTo(-7 + legSwing, 22);
+      ctx.moveTo(11, 8);  ctx.lineTo(14 + legSwing, 22);
+      ctx.moveTo(14, 8);  ctx.lineTo(9 - legSwing, 22);
       ctx.stroke();
+
+      // Queue féline pour le léopard
+      if (ent.type === 'LEOPARD') {
+        ctx.strokeStyle = '#ca8a04';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-21, -2);
+        ctx.quadraticCurveTo(-32, -14, -27, -20);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = furGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, ent.type === 'LEOPARD' ? 25 : 23, ent.type === 'LEOPARD' ? 10.5 : 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Taches ocellées du Léopard
+      if (ent.type === 'LEOPARD') {
+        ctx.fillStyle = '#422006';
+        [[-11, -3], [-3, -5], [5, -3], [-7, 3], [2, 3], [10, 1]].forEach(([sx, sy]) => {
+          ctx.beginPath();
+          ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (ent.type === 'DEER' && !ent.isTrap) {
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(-14, 2, 26, 3);
+      }
+
+      ctx.fillStyle = furGrad;
+      ctx.beginPath();
+      ctx.ellipse(19, ent.type === 'LEOPARD' ? -8 : -12, 6.5, 8.5, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Œil lumineux la nuit
+      ctx.fillStyle = biome.isNight ? '#4ade80' : '#09090b';
+      ctx.beginPath();
+      ctx.arc(21, ent.type === 'LEOPARD' ? -10 : -14, biome.isNight ? 2.2 : 1.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (ent.type === 'DEER') {
+        ctx.strokeStyle = '#292524';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(16, -19); ctx.quadraticCurveTo(11, -28, 15, -33);
+        ctx.moveTo(20, -19); ctx.quadraticCurveTo(17, -28, 21, -32);
+        ctx.stroke();
+      } else if (ent.type === 'BOAR') {
+        ctx.strokeStyle = '#fafaf9';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(24, -9); ctx.quadraticCurveTo(31, -11, 29, -17);
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }
@@ -1241,8 +1841,10 @@
   function drawSniperCollimator() {
     const w = canvas.width;
     const h = canvas.height;
+    const biome = getBiomeForLevel(state.level);
     const rifle = getCurrentRifle();
-    const sway = state.breathActive ? 0 : (state.zoomed ? 1.5 : 3.2) * rifle.swayMult;
+    const coverStability = state.hunterHidden ? 0.65 : 1.15;
+    const sway = state.breathActive ? 0 : (state.zoomed ? 1.5 : 3.0) * rifle.swayMult * coverStability;
     const breathX = Math.sin(Date.now() * 0.003) * sway;
     const breathY = Math.cos(Date.now() * 0.004) * sway;
     const cx = state.crosshair.x + breathX;
@@ -1253,22 +1855,29 @@
     const isTrapLocked = locked && locked.ent.isTrap;
     const isValidLocked = locked && !locked.ent.isTrap;
 
-    const scopeRadius = Math.min(w, h) * (state.zoomed ? 0.34 : 0.25) + recoil * 0.6;
+    const scopeRadius = Math.min(w, h) * (state.zoomed ? 0.34 : 0.24) + recoil * 0.6;
 
     ctx.save();
 
     if (state.zoomed) {
-      ctx.fillStyle = 'rgba(5, 5, 5, 0.8)';
+      ctx.fillStyle = 'rgba(5, 5, 5, 0.82)';
       ctx.beginPath();
       ctx.rect(0, 0, w, h);
       ctx.arc(cx, cy, scopeRadius, 0, Math.PI * 2, true);
       ctx.fill();
     }
 
+    // Vision nocturne verte dans la lunette si secteur de nuit
     const lensGrad = ctx.createRadialGradient(cx, cy, scopeRadius * 0.2, cx, cy, scopeRadius);
-    lensGrad.addColorStop(0, state.breathActive ? 'rgba(56, 189, 248, 0.06)' : 'rgba(16, 185, 129, 0.03)');
-    lensGrad.addColorStop(0.85, 'rgba(16, 185, 129, 0.08)');
-    lensGrad.addColorStop(1, 'rgba(0, 0, 0, 0.58)');
+    if (biome.isNight) {
+      lensGrad.addColorStop(0, 'rgba(34, 197, 94, 0.16)');
+      lensGrad.addColorStop(0.85, 'rgba(16, 185, 129, 0.24)');
+      lensGrad.addColorStop(1, 'rgba(2, 44, 34, 0.72)');
+    } else {
+      lensGrad.addColorStop(0, state.breathActive ? 'rgba(56, 189, 248, 0.06)' : 'rgba(16, 185, 129, 0.03)');
+      lensGrad.addColorStop(0.85, 'rgba(16, 185, 129, 0.08)');
+      lensGrad.addColorStop(1, 'rgba(0, 0, 0, 0.58)');
+    }
     ctx.fillStyle = lensGrad;
     ctx.beginPath();
     ctx.arc(cx, cy, scopeRadius, 0, Math.PI * 2);
@@ -1328,7 +1937,7 @@
     ctx.font = 'bold 10px ui-monospace, monospace';
     ctx.textAlign = 'left';
     const distM = locked ? Math.round(45 + (1 - locked.ent.y / h) * 85) + 'm' : '---m';
-    const statusTxt = isTrapLocked ? '⚠️ NE PAS TIRER' : (isValidLocked ? '🎯 VERROUILLÉ' : rifle.name.toUpperCase());
+    const statusTxt = isTrapLocked ? '⚠️ NE PAS TIRER' : (isValidLocked ? (state.hunterHidden ? `🌿 EMBUSCADE +${state.ambushBonusValue}` : '🎯 VERROUILLÉ') : (biome.isNight ? '🌙 VISION NOCTURNE' : rifle.name.toUpperCase()));
     ctx.fillText(`RNG: ${distM}`, cx + scopeRadius * 0.22, cy + scopeRadius * 0.35);
     ctx.fillText(statusTxt, cx + scopeRadius * 0.22, cy + scopeRadius * 0.45);
 
@@ -1336,19 +1945,34 @@
   }
 
   // =========================================================
-  // 8. BOUCLE PRINCIPALE & NIVEAUX
+  // 10. BOUCLE PRINCIPALE, VICTOIRE & CHANGEMENT DE NIVEAU
   // =========================================================
   function gameLoop(timestamp) {
     if (!state.running) return;
 
+    const moveSpeed = 4.2;
+    if (moveInput.left) {
+      state.hunterX = Math.max(36, state.hunterX - moveSpeed);
+      state.hunterWalkPhase += 0.25;
+    }
+    if (moveInput.right) {
+      state.hunterX = Math.min(canvas.width - 36, state.hunterX + moveSpeed);
+      state.hunterWalkPhase += 0.25;
+    }
+    checkHunterCover();
+
+    if (state.hunterShotFlash > 0) {
+      state.hunterShotFlash = Math.max(0, state.hunterShotFlash - 0.16);
+    }
+
     if (state.breathActive) {
-      state.breathEnergy = Math.max(0, state.breathEnergy - 0.55);
+      state.breathEnergy = Math.max(0, state.breathEnergy - 0.52);
       if (state.breathEnergy <= 0) {
         state.breathActive = false;
         document.getElementById('breath-btn').classList.remove('active-breath');
       }
     } else {
-      state.breathEnergy = Math.min(100, state.breathEnergy + 0.18);
+      state.breathEnergy = Math.min(100, state.breathEnergy + 0.2);
     }
     document.getElementById('breath-bar-fill').style.width = `${state.breathEnergy}%`;
 
@@ -1367,7 +1991,7 @@
       ctx.translate(-state.crosshair.x, -state.crosshair.y);
     }
 
-    drawBackground();
+    drawRealisticSavanna();
 
     for (let i = state.entities.length - 1; i >= 0; i--) {
       const ent = state.entities[i];
@@ -1376,12 +2000,20 @@
       ent.wingAngle += 0.28 * timeScale;
       if (!ent.isGround) ent.y = ent.baseY + Math.sin(ent.phase) * ent.waveAmp;
 
-      drawEntity(ent);
+      if (!state.hunterHidden && ent.isGround && !ent.isTrap && !ent.alerted && Math.abs(ent.x - state.hunterX) < 110) {
+        ent.alerted = true;
+        ent.vx *= 1.55;
+        ajouterTexteFlottant(ent.x, ent.y - 28, '❗ FUITE !', '#fb923c');
+      }
+
+      drawRealisticAnimal(ent);
 
       if ((ent.vx > 0 && ent.x > canvas.width + 65) || (ent.vx < 0 && ent.x < -65)) {
         state.entities.splice(i, 1);
       }
     }
+
+    drawRealisticCoversAndHunter();
 
     for (let i = state.particles.length - 1; i >= 0; i--) {
       const p = state.particles[i];
@@ -1404,7 +2036,7 @@
       if (ft.life <= 0) { state.floatingTexts.splice(i, 1); continue; }
       ctx.globalAlpha = ft.life;
       ctx.fillStyle = ft.color;
-      ctx.font = '900 15px sans-serif';
+      ctx.font = '900 14px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(ft.text, ft.x, ft.y);
       ctx.globalAlpha = 1;
@@ -1419,6 +2051,13 @@
     state.animFrameId = requestAnimationFrame(gameLoop);
   }
 
+  function choisirBonusNiveau(perk, el) {
+    state.selectedPerk = perk;
+    document.querySelectorAll('.perk-card').forEach(c => c.classList.remove('selected'));
+    if (el) el.classList.add('selected');
+    playReloadSound();
+  }
+
   function verifierProgression() {
     if (state.lives <= 0) {
       terminerPartie(false, 'Vous avez abattu trop d’animaux piégés ou protégés !');
@@ -1427,14 +2066,20 @@
     const cfg = LEVELS_CONFIG[state.level - 1];
     if (state.score >= cfg.target) {
       arreterBoucles();
+      playVictoryFanfare();
       if (state.level >= MAX_LEVEL) {
-        terminerPartie(true, 'Exploit légendaire ! Vous avez conquis les 10 niveaux de la savane.');
+        terminerPartie(true, 'Exploit légendaire ! Vous avez conquis les 10 secteurs de la savane.');
       } else {
+        const nextLvl = state.level + 1;
+        const nextBiome = getBiomeForLevel(nextLvl);
         const acc = state.shotsFired > 0 ? Math.round((state.shotsHit / state.shotsFired) * 100) : 100;
-        document.getElementById('lvl-title').textContent = `🎉 SECTEUR ${state.level} VALIDÉ !`;
+
+        document.getElementById('lvl-title').textContent = `🎉 VICTOIRE SECTEUR ${state.level} !`;
+        document.getElementById('lvl-next-desc').innerHTML = `Cap vers le <strong>Niveau ${nextLvl} : ${nextBiome.name}</strong>. Choisissez votre bonus d'expédition :`;
         document.getElementById('lvl-score').textContent = state.score;
         document.getElementById('lvl-acc').textContent = `${acc}%`;
         document.getElementById('lvl-gold').textContent = `+${state.levelGoldEarned} 🪙`;
+        document.getElementById('btn-next-level').textContent = `➡️ DÉPLOYER AU NIVEAU ${nextLvl}`;
         document.getElementById('screen-level').style.display = 'flex';
       }
     }
@@ -1457,6 +2102,8 @@
   function arreterBoucles() {
     state.running = false;
     state.breathActive = false;
+    moveInput.left = false;
+    moveInput.right = false;
     document.getElementById('breath-btn').classList.remove('active-breath');
     clearInterval(state.timerInterval);
     if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
@@ -1474,14 +2121,17 @@
     state.ammo = rifle.ammo;
     state.timeLeft = cfg.time;
     state.breathEnergy = 100;
+    state.ambushBonusValue = 50;
+    state.selectedPerk = 'LIFE';
     state.combo = 0;
     state.shotsFired = 0;
     state.shotsHit = 0;
     state.entities = [];
     state.particles = [];
     state.floatingTexts = [];
+    state.hunterX = canvas.width * 0.5;
     state.crosshair.x = canvas.width / 2;
-    state.crosshair.y = canvas.height / 2;
+    state.crosshair.y = canvas.height * 0.45;
     state.running = true;
 
     document.getElementById('screen-start').style.display = 'none';
@@ -1501,10 +2151,20 @@
     state.ammo = getCurrentRifle().ammo;
     state.levelGoldEarned = 0;
     state.entities = [];
-    state.running = true;
 
+    // Application du bonus choisi après la victoire
+    if (state.selectedPerk === 'LIFE') {
+      state.lives = Math.min(6, state.lives + 1);
+    } else if (state.selectedPerk === 'TIME') {
+      state.timeLeft += 10;
+    } else if (state.selectedPerk === 'AMBUSH') {
+      state.ambushBonusValue = 100;
+    }
+
+    state.running = true;
     document.getElementById('screen-level').style.display = 'none';
     majHUD();
+    ajouterTexteFlottant(canvas.width / 2, canvas.height * 0.35, `NIVEAU ${state.level} : ${getBiomeForLevel(state.level).name}`, '#fde047');
     demarrerTimer();
     state.lastSpawn = performance.now();
     state.animFrameId = requestAnimationFrame(gameLoop);
@@ -1523,7 +2183,7 @@
     document.getElementById('go-score').textContent = state.score;
     document.getElementById('go-best').textContent = state.highScore;
 
-    const waText = `🔭 *SAVANE HUNTER SNIPER*\nJ'ai atteint le niveau *${state.level}/10* avec un score de *${state.score} pts* (${rank}) !\nPeux-tu battre mon record ? 👇\n${location.href}`;
+    const waText = `🦁 *SAVANE HUNTER EXPÉDITION*\nJ'ai atteint le *Niveau ${state.level}/10* avec un score de *${state.score} pts* (${rank}) !\nPeux-tu battre mon record ? 👇\n${location.href}`;
     document.getElementById('wa-challenge-btn').href = `https://wa.me/?text=${encodeURIComponent(waText)}`;
 
     renderArmory();
